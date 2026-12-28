@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { soundEngine } from '../audio/soundEngine';
 import { applyAction, createNewGame } from '../engine/rules';
 import { BOARD_MAPS } from '../engine/maps';
 import type {
@@ -75,9 +76,13 @@ export interface GameStore {
   inspectedTile: Tile | null;
   inspectedZone: ZoneType | null;
   passBannerPlayer: string | null;
+  musicEnabled: boolean;
+  sfxEnabled: boolean;
 
   // Actions
   startNewGame: (settings: GameSettings) => void;
+  toggleMusic: () => void;
+  toggleSfx: () => void;
   continueSavedGame: () => void;
   returnToLobby: () => void;
   dispatch: (action: GameAction) => void;
@@ -124,8 +129,24 @@ export const useGameStore = create<GameStore>((set, get) => ({
   inspectedTile: null,
   inspectedZone: null,
   passBannerPlayer: null,
+  musicEnabled: soundEngine.isMusicEnabled(),
+  sfxEnabled: soundEngine.isSfxEnabled(),
+
+  toggleMusic: () => {
+    const next = !get().musicEnabled;
+    soundEngine.setMusicEnabled(next);
+    set({ musicEnabled: next });
+  },
+
+  toggleSfx: () => {
+    const next = !get().sfxEnabled;
+    soundEngine.setSfxEnabled(next);
+    set({ sfxEnabled: next });
+  },
 
   startNewGame: (settings) => {
+    soundEngine.unlock();
+    soundEngine.playSfx('dice');
     const newGame = createNewGame(settings);
     saveGame(newGame);
     const firstDie =
@@ -191,6 +212,34 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     saveGame(next);
 
+    // Tactile sound feedback tailored to game action & outcomes
+    if (action.type === 'END_TURN') {
+      const roundChanged = next.round !== game.round || next.phase !== game.phase;
+      soundEngine.playSfx(roundChanged ? 'dice' : 'endTurn');
+    } else if (action.type === 'DRAFT_TILE' || action.type === 'LUNA_FREE_DRAFT') {
+      soundEngine.playSfx('draft');
+    } else if (action.type === 'PLACE_TILE') {
+      const closedNew =
+        next.players[0].closedRegions.length + next.players[1].closedRegions.length >
+        game.players[0].closedRegions.length + game.players[1].closedRegions.length;
+      const lunaMoved = next.lunaPosition !== game.lunaPosition;
+      if (closedNew) {
+        soundEngine.playSfx('closeRegion');
+      } else if (lunaMoved) {
+        soundEngine.playSfx('luna');
+      } else {
+        soundEngine.playSfx('place');
+      }
+    } else if (action.type === 'SELL_ESSENCES' || action.type === 'BUY_ECLIPSE_TILE') {
+      soundEngine.playSfx('sell');
+    } else if (action.type === 'CLAIM_ECLIPSE_DIE') {
+      soundEngine.playSfx('dice');
+    } else if (action.type === 'GATHER_DUST' || action.type === 'PICK_POOL_SECTORS') {
+      soundEngine.playSfx('draft');
+    } else {
+      soundEngine.playSfx('click');
+    }
+
     if (action.type === 'END_TURN') {
       const nextActive = next.players[next.turnOrder[next.activePlayerIndex]];
       const autoDie =
@@ -243,6 +292,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   undoStep: () => {
     const { turnHistory } = get();
     if (turnHistory.length === 0) return;
+    soundEngine.playSfx('undo');
     const prev = turnHistory[turnHistory.length - 1];
     const nextHistory = turnHistory.slice(0, -1);
     saveGame(prev);
@@ -278,11 +328,18 @@ export const useGameStore = create<GameStore>((set, get) => ({
     });
   },
 
-  setViewMode: (mode) => set({ viewMode: mode, confirmHexId: null }),
+  setViewMode: (mode) => {
+    soundEngine.playSfx('click');
+    set({ viewMode: mode, confirmHexId: null });
+  },
 
-  selectDie: (dieId) => set({ selectedDieId: dieId, confirmHexId: null }),
+  selectDie: (dieId) => {
+    soundEngine.playSfx('click');
+    set({ selectedDieId: dieId, confirmHexId: null });
+  },
 
   selectReserveSlot: (slot) => {
+    soundEngine.playSfx('click');
     const curr = get().selectedReserveSlot;
     const nextSlot = curr === slot ? null : slot;
     set({ selectedReserveSlot: nextSlot, confirmHexId: null });

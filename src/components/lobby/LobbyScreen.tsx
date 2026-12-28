@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Dices, Play, Shuffle, Star } from 'lucide-react';
+import { BookOpen, Dices, Music, Play, Shuffle, Star, Volume2, VolumeX } from 'lucide-react';
 import { BOARD_MAPS } from '../../engine/maps';
 import type { DiceMode, MapSelectionMode } from '../../engine/types';
 import { useGameStore } from '../../store/useGameStore';
@@ -9,9 +9,13 @@ import { MapPreviewMini } from '../board/MapPreviewMini';
 export const LobbyScreen: React.FC = () => {
   const {
     savedGameAvailable,
+    musicEnabled,
+    sfxEnabled,
     startNewGame,
     continueSavedGame,
     openRules,
+    toggleMusic,
+    toggleSfx,
   } = useGameStore();
 
   const [p1Name, setP1Name] = useState('Аліса');
@@ -59,7 +63,11 @@ export const LobbyScreen: React.FC = () => {
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Hero */}
         <header className="text-center space-y-2 pt-1">
-          <LunaCatSVG className="w-32 h-32 sm:w-40 sm:h-40 mx-auto" />
+          <div className="relative w-40 h-40 sm:w-44 sm:h-44 mx-auto flex items-center justify-center">
+            <div className="absolute inset-2 rounded-full border border-[#D4AF6A]/40 bg-radial from-[#F4DCA1]/16 via-[#D4AF6A]/6 to-transparent" />
+            <div className="absolute inset-0 rounded-full border border-dashed border-[#D4AF6A]/22" />
+            <LunaCatSVG className="relative w-32 h-28 sm:w-36 sm:h-32" glow />
+          </div>
           <div className="text-[11px] uppercase tracking-[0.35em] text-[#D4AF6A]">
             Дуельна стратегія · Один планшет
           </div>
@@ -67,7 +75,7 @@ export const LobbyScreen: React.FC = () => {
             Сни Луни
           </h1>
           <p className="text-xs sm:text-sm text-[#A8B3C0] max-w-xl mx-auto">
-            Натхненна «Замками Бургундії» · 8 великих 37-гексових карт · Золотий Міст Луни · Цілі Фаз · Повний огляд столу й кожної плашки
+            8 великих 37-гексових карт · Золотий Міст Луни · Цілі Фаз · Повний огляд столу й кожної плашки
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
@@ -86,6 +94,29 @@ export const LobbyScreen: React.FC = () => {
             >
               <BookOpen className="w-4 h-4" />
               Інструкція: як грати
+            </button>
+            <button
+              onClick={toggleMusic}
+              className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition ${
+                musicEnabled
+                  ? 'border-[#E7C982] bg-[#D4AF6A]/22 text-[#FFF3C4]'
+                  : 'border-[#D4AF6A]/30 bg-[#0D141F]/85 text-[#9FA8B3] hover:text-[#EFE7D8]'
+              }`}
+              title="Фонова музика"
+            >
+              <Music className="w-4 h-4" />
+              <span>{musicEnabled ? 'Музика: вкл' : 'Музика'}</span>
+            </button>
+            <button
+              onClick={toggleSfx}
+              className={`p-2.5 rounded-xl border cursor-pointer transition ${
+                sfxEnabled
+                  ? 'border-[#D4AF6A]/45 bg-[#121A24] text-[#ECD29B]'
+                  : 'border-[#D4AF6A]/25 bg-[#0D141F]/85 text-[#7F8A98]'
+              }`}
+              title={sfxEnabled ? 'Звуки: вкл' : 'Звуки: вимк'}
+            >
+              {sfxEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
           </div>
         </header>

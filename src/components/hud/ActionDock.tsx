@@ -4,7 +4,7 @@ import { ZONE_LIST, ZONES } from '../../engine/catalog';
 import { getLegalSellEssences } from '../../engine/legalMoves';
 import type { DieValue, GameState } from '../../engine/types';
 import { useGameStore } from '../../store/useGameStore';
-import { DieFaceSVG, EssenceGemSVG, TileChipContent, ZoneIconSVG } from '../art/ArtIcons';
+import { DieFaceSVG, EssenceGemSVG, HexTileButton, ZoneIconSVG } from '../art/ArtIcons';
 
 export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
   const {
@@ -56,8 +56,8 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
   return (
     <div className="sticky bottom-0 z-30">
       {/* Compact 6-jewel legend strip right above dock matching approved mockup */}
-      <div className="flex justify-center pb-1.5 pointer-events-none">
-        <div className="pointer-events-auto flex items-center gap-1.5 px-3 py-1 rounded-t-xl bg-[#0A1018]/92 border-t border-x border-[#D4AF6A]/45 shadow-[0_-4px_16px_rgba(0,0,0,0.45)]">
+      <div className="flex justify-center pb-1 pointer-events-none">
+        <div className="pointer-events-auto flex items-center gap-1.5 px-3 py-1 rounded-t-xl bg-[#090E16]/94 border-t border-x border-[#D4AF6A]/48 shadow-[0_-4px_16px_rgba(0,0,0,0.48)]">
           {ZONE_LIST.map((z) => {
             const zm = ZONES[z];
             const isFocus = game.lunaFocusZone === z;
@@ -66,14 +66,18 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
                 key={z}
                 onClick={() => openRules('zones')}
                 title={`${zm.name}: ${zm.shortRule}${isFocus ? ' (Погляд Луни +3!)' : ''}`}
-                className={`relative w-7 h-7 hex-tile-clip flex items-center justify-center transition cursor-pointer hover:scale-110 ${
-                  isFocus ? 'ring-2 ring-[#FFE8A3]' : ''
+                className={`relative w-7 h-7 p-[1.5px] hex-tile-clip flex items-center justify-center transition cursor-pointer hover:scale-110 ${
+                  isFocus ? 'bg-[#FFE8A3] shadow-[0_0_10px_#FFE8A3]' : 'bg-[#B99652]'
                 }`}
-                style={{
-                  background: `radial-gradient(circle at 40% 30%, ${zm.fill}, ${zm.fillDark})`,
-                }}
               >
-                <ZoneIconSVG zone={z} className="w-3.5 h-3.5" color={zm.border} />
+                <div
+                  className="w-full h-full hex-tile-clip flex items-center justify-center"
+                  style={{
+                    background: `radial-gradient(circle at 38% 30%, ${zm.fill}, ${zm.fillDark})`,
+                  }}
+                >
+                  <ZoneIconSVG zone={z} className="w-3.5 h-3.5" color={zm.border} />
+                </div>
               </button>
             );
           })}
@@ -150,67 +154,51 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
                   />
                 </button>
               ))}
-              {/* Compact resources */}
               <div className="flex flex-col gap-0.5 pl-1.5 border-l border-[#D4AF6A]/25 text-[11px] font-semibold">
-                <span className="text-[#DFC9EE]" title="Зоряний пил">
+                <span className="text-[#E3CEF2]" title="Зоряний пил">
                   ✦ {player.dust}
                 </span>
-                <span className="text-[#ECD29B]" title="Місячні монети">
+                <span className="text-[#F4DCA1]" title="Місячні монети">
                   ● {player.coins}
                 </span>
               </div>
             </div>
 
-            {/* Center: 3 True Hexagonal Reserve Tiles (like mockup!) */}
+            {/* Center: 3 True Hexagonal Reserve Tiles */}
             <div className="flex items-center gap-2 sm:gap-2.5">
               {player.reserve.map((tile, slotIdx) => {
-                const isSelected = selectedReserveSlot === slotIdx;
                 if (!tile) {
                   return (
                     <div
                       key={slotIdx}
-                      className="w-[54px] h-[58px] hex-tile-clip bg-[#101824] border border-[#D4AF6A]/20 flex items-center justify-center text-[10px] text-[#4E5A6A]"
+                      className="w-[54px] h-[58px] p-[1.5px] hex-tile-clip bg-[#D4AF6A]/20 flex items-center justify-center"
                     >
-                      {slotIdx + 1}
+                      <div className="w-full h-full hex-tile-clip bg-[#0E1520] flex items-center justify-center text-[10px] text-[#556171]">
+                        {slotIdx + 1}
+                      </div>
                     </div>
                   );
                 }
-                const zm = ZONES[tile.zone];
+                const isSelected = selectedReserveSlot === slotIdx;
+                const isBonusTarget = Boolean(
+                  freePlaceBonus &&
+                    (!freePlaceBonus.allowedZones ||
+                      freePlaceBonus.allowedZones.includes(tile.zone)),
+                );
                 return (
-                  <div key={slotIdx} className="relative">
-                    <div
-                      className={`p-[2.5px] hex-tile-clip transition-transform ${
-                        isSelected
-                          ? 'scale-110 bg-[#FFF3C4] shadow-[0_0_16px_rgba(242,217,157,0.75)]'
-                          : freePlaceBonus
-                            ? 'bg-[#E5C67E] animate-gold-pulse'
-                            : 'bg-gradient-to-b from-[#E5C67E] to-[#7D6333]'
-                      }`}
-                    >
-                      <button
-                        onClick={() => selectReserveSlot(slotIdx)}
-                        onContextMenu={(e) => {
-                          e.preventDefault();
-                          inspectTile(tile);
-                        }}
-                        className="w-[52px] h-[56px] hex-tile-clip flex items-center justify-center cursor-pointer"
-                        style={{
-                          background: `radial-gradient(circle at 42% 35%, ${zm.fill}, ${zm.fillDark})`,
-                        }}
-                        title="Оберіть, щоб побудувати (права кнопка — деталі)"
-                      >
-                        <TileChipContent tile={tile} compact />
-                      </button>
-                    </div>
-                    {/* Little round zone/slot badge */}
-                    <button
-                      onClick={() => inspectTile(tile)}
-                      className="absolute -bottom-0.5 -right-0.5 w-4.5 h-4.5 rounded-full bg-[#090E15] border border-[#E5C67E] text-[9px] font-bold text-[#F2D99D] flex items-center justify-center cursor-pointer"
-                      title="Опис плитки"
-                    >
-                      i
-                    </button>
-                  </div>
+                  <HexTileButton
+                    key={slotIdx}
+                    tile={tile}
+                    size="sm"
+                    selected={isSelected}
+                    highlighted={isBonusTarget}
+                    onClick={() => selectReserveSlot(slotIdx)}
+                    onInspect={(e) => {
+                      e.stopPropagation();
+                      inspectTile(tile);
+                    }}
+                    title="Оберіть, щоб побудувати на своїй карті"
+                  />
                 );
               })}
             </div>
@@ -255,7 +243,7 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
                     }}
                     className={`flex items-center gap-0.5 px-1.5 py-1 rounded-full border text-[11px] font-semibold transition ${
                       sellOption
-                        ? 'bg-[#184463]/75 border-[#F2D99D] text-[#FFF3C4] cursor-pointer hover:scale-105'
+                        ? 'bg-[#164261]/75 border-[#F4DCA1] text-[#FFF3C4] cursor-pointer hover:scale-105'
                         : 'bg-[#0E1520] border-[#D4AF6A]/20 text-[#9FA8B3]'
                     }`}
                   >
@@ -274,7 +262,7 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
                   }
                 }}
                 disabled={!selectedDie && !freeAnyBonus}
-                className="px-2.5 py-1.5 rounded-lg border border-[#A379BC]/55 bg-[#2A1D35]/90 hover:bg-[#3A2848] text-[#E6D4F3] text-[11px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition"
+                className="px-2.5 py-1.5 rounded-lg border border-[#B489CE]/55 bg-[#2A1D35]/90 hover:bg-[#3A2848] text-[#E9D7F6] text-[11px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition"
               >
                 +2✦
               </button>
@@ -293,7 +281,7 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
                 disabled={!canEnd}
                 className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
                   canEnd
-                    ? 'bg-gradient-to-r from-[#E5C67E] to-[#B68D44] text-[#0B1017] shadow-[0_0_16px_rgba(212,175,106,0.5)] cursor-pointer animate-gold-pulse'
+                    ? 'bg-gradient-to-r from-[#E7C982] to-[#B68D44] text-[#0B1017] shadow-[0_0_16px_rgba(212,175,106,0.52)] cursor-pointer animate-gold-pulse'
                     : 'bg-[#121A24] border border-[#D4AF6A]/20 text-[#687382] cursor-not-allowed'
                 }`}
               >

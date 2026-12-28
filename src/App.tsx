@@ -1,4 +1,6 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { soundEngine } from './audio/soundEngine';
+import { CELESTIAL_BG_URL } from './components/art/ArtIcons';
 import { ActionDock } from './components/hud/ActionDock';
 import {
   FinalScoreModal,
@@ -33,6 +35,19 @@ export function App() {
 
   const activePid = game ? game.turnOrder[game.activePlayerIndex] : 0;
   const opponentPid: 0 | 1 = activePid === 0 ? 1 : 0;
+
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      '--bg-celestial-img',
+      `url("${CELESTIAL_BG_URL}")`,
+    );
+    const unlockOnce = () => {
+      soundEngine.unlock();
+      window.removeEventListener('pointerdown', unlockOnce);
+    };
+    window.addEventListener('pointerdown', unlockOnce, { passive: true });
+    return () => window.removeEventListener('pointerdown', unlockOnce);
+  }, []);
 
   // Compute legal target hexes for active player when a Reserve tile is selected
   const legalHexMap = useMemo(() => {

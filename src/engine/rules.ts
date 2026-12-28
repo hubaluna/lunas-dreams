@@ -110,7 +110,7 @@ function drawTileFromBag(state: GameState, zone: ZoneType): Tile | null {
 }
 
 function populatePhaseMarket(state: GameState): void {
-  // Retain leftover essences on sectors (like CoB shipping depot!), replace tiles
+  // Retain leftover essences on sectors across phases, replace tiles
   const freshZones: ZoneType[] = [
     'observatory',
     'greenhouse',
