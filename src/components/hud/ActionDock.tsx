@@ -1,10 +1,10 @@
 import React from 'react';
-import { ArrowRight, Coins, Info, Sparkles, Undo2 } from 'lucide-react';
-import { ZONES } from '../../engine/catalog';
+import { ArrowRight, Sparkles, Undo2 } from 'lucide-react';
+import { ZONE_LIST, ZONES } from '../../engine/catalog';
 import { getLegalSellEssences } from '../../engine/legalMoves';
 import type { DieValue, GameState } from '../../engine/types';
 import { useGameStore } from '../../store/useGameStore';
-import { DieFaceSVG, EssenceGemSVG, TileChipContent } from '../art/ArtIcons';
+import { DieFaceSVG, EssenceGemSVG, TileChipContent, ZoneIconSVG } from '../art/ArtIcons';
 
 export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
   const {
@@ -19,6 +19,7 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
     dispatch,
     undoStep,
     inspectTile,
+    openRules,
   } = useGameStore();
 
   const activePid = game.turnOrder[game.activePlayerIndex];
@@ -53,163 +54,169 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
   const canEnd = allDiceDone && game.pendingBonuses.length === 0;
 
   return (
-    <div className="sticky bottom-0 z-30 border-t border-[#D4AF6A]/35 bg-[#0B1017]/96 backdrop-blur-md shadow-[0_-10px_28px_rgba(0,0,0,0.55)]">
-      <div className="max-w-[1680px] mx-auto px-2.5 sm:px-4 py-2 space-y-2">
-        {/* Pending Bonus callout banner */}
-        {topBonus && (
-          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-gradient-to-r from-[#382C13] via-[#262015] to-[#382C13] border border-[#ECD29B]/75">
-            <div className="flex items-center gap-2 text-xs text-[#FFF3C4]">
-              <Sparkles className="w-4 h-4 text-[#ECD29B] shrink-0" />
-              <span>
-                <strong>Бонус ({topBonus.source}):</strong>{' '}
-                {topBonus.kind === 'FREE_ANY_ACTION' &&
-                  'виконай безкоштовну дію будь-якого номіналу (1–6): візьми плитку, побудуй, продай Есенцію або збери пил!'}
-                {topBonus.kind === 'FREE_PLACE_FROM_RESERVE' &&
-                  'оберіть плитку з Резерву для безкоштовного будівництва на своїй карті!'}
-                {topBonus.kind === 'FREE_SELL_ESSENCE' &&
-                  'оберіть вид Есенцій для безкоштовного продажу!'}
-                {topBonus.kind === 'PICK_POOL_SECTOR' &&
-                  'відкрийте Загальний стіл і заберіть Есенції з сектору.'}
-                {topBonus.kind === 'LUNA_FREE_DRAFT' &&
-                  'відкрийте Загальний стіл і безкоштовно заберіть 1 будь-яку плитку з ринку!'}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              {(poolBonus || lunaFreeBonus) && viewMode !== 'table' && viewMode !== 'overview' && (
-                <button
-                  onClick={() => setViewMode('table')}
-                  className="px-2.5 py-1 rounded-lg bg-[#D4AF6A] text-[#0B1017] text-[11px] font-bold cursor-pointer"
-                >
-                  До столу
-                </button>
-              )}
-              {freePlaceBonus && viewMode === 'table' && (
-                <button
-                  onClick={() => setViewMode('myBoard')}
-                  className="px-2.5 py-1 rounded-lg bg-[#D4AF6A] text-[#0B1017] text-[11px] font-bold cursor-pointer"
-                >
-                  На карту
-                </button>
-              )}
+    <div className="sticky bottom-0 z-30">
+      {/* Compact 6-jewel legend strip right above dock matching approved mockup */}
+      <div className="flex justify-center pb-1.5 pointer-events-none">
+        <div className="pointer-events-auto flex items-center gap-1.5 px-3 py-1 rounded-t-xl bg-[#0A1018]/92 border-t border-x border-[#D4AF6A]/45 shadow-[0_-4px_16px_rgba(0,0,0,0.45)]">
+          {ZONE_LIST.map((z) => {
+            const zm = ZONES[z];
+            const isFocus = game.lunaFocusZone === z;
+            return (
               <button
-                onClick={() => dispatch({ type: 'SKIP_PENDING_BONUS', bonusId: topBonus.id })}
-                className="px-2.5 py-1 rounded-lg border border-[#9FA8B3]/50 text-[#CBD3DD] text-[11px] cursor-pointer hover:bg-white/5"
+                key={z}
+                onClick={() => openRules('zones')}
+                title={`${zm.name}: ${zm.shortRule}${isFocus ? ' (Погляд Луни +3!)' : ''}`}
+                className={`relative w-7 h-7 hex-tile-clip flex items-center justify-center transition cursor-pointer hover:scale-110 ${
+                  isFocus ? 'ring-2 ring-[#FFE8A3]' : ''
+                }`}
+                style={{
+                  background: `radial-gradient(circle at 40% 30%, ${zm.fill}, ${zm.fillDark})`,
+                }}
               >
-                Пропустити
+                <ZoneIconSVG zone={z} className="w-3.5 h-3.5" color={zm.border} />
               </button>
-            </div>
-          </div>
-        )}
+            );
+          })}
+        </div>
+      </div>
 
-        {/* Main Astrolabe Dock Row */}
-        <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2.5">
-          {/* Dice section */}
-          <div className="flex items-center gap-2">
-            <div className="hidden xl:block text-[10px] uppercase tracking-wider text-[#9FA8B3] leading-tight pr-1">
-              <div className="text-[#EFE7D8] font-semibold">
-                {player.id === 0 ? '☾' : '◉'} {player.name}
+      {/* Main astrolabe brass dock */}
+      <div className="astrolabe-dock">
+        <div className="max-w-[1680px] mx-auto px-2.5 sm:px-4 py-2 space-y-2">
+          {/* Pending Bonus Banner */}
+          {topBonus && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#382C13] via-[#262015] to-[#382C13] border border-[#ECD29B]/75">
+              <div className="flex items-center gap-2 text-xs text-[#FFF3C4]">
+                <Sparkles className="w-4 h-4 text-[#ECD29B] shrink-0" />
+                <span>
+                  <strong>Бонус ({topBonus.source}):</strong>{' '}
+                  {topBonus.kind === 'FREE_ANY_ACTION' &&
+                    'вільна дія 1–6 (візьми плитку, побудуй, продай або +2 пилу)'}
+                  {topBonus.kind === 'FREE_PLACE_FROM_RESERVE' &&
+                    'оберіть плитку з Резерву для безкоштовного будівництва'}
+                  {topBonus.kind === 'FREE_SELL_ESSENCE' &&
+                    'оберіть Есенцію для безкоштовного продажу'}
+                  {topBonus.kind === 'PICK_POOL_SECTOR' &&
+                    'на Загальному столі оберіть сектор із Есенціями'}
+                  {topBonus.kind === 'LUNA_FREE_DRAFT' &&
+                    'на Загальному столі візьміть 1 плитку безкоштовно'}
+                </span>
               </div>
-              <div>{isAstrolabe ? 'Пул кубиків' : 'Твої кубики'}</div>
+              <div className="flex items-center gap-1.5">
+                {(poolBonus || lunaFreeBonus) && viewMode !== 'table' && viewMode !== 'overview' && (
+                  <button
+                    onClick={() => setViewMode('table')}
+                    className="px-2.5 py-1 rounded-lg bg-[#D4AF6A] text-[#0B1017] text-[11px] font-bold cursor-pointer"
+                  >
+                    До столу
+                  </button>
+                )}
+                {freePlaceBonus && viewMode === 'table' && (
+                  <button
+                    onClick={() => setViewMode('myBoard')}
+                    className="px-2.5 py-1 rounded-lg bg-[#D4AF6A] text-[#0B1017] text-[11px] font-bold cursor-pointer"
+                  >
+                    На карту
+                  </button>
+                )}
+                <button
+                  onClick={() => dispatch({ type: 'SKIP_PENDING_BONUS', bonusId: topBonus.id })}
+                  className="px-2 py-1 rounded-lg border border-[#9FA8B3]/50 text-[#CBD3DD] text-[11px] cursor-pointer"
+                >
+                  Пропустити
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-1.5">
+          )}
+
+          {/* Sculpted Dice + True Hex Reserve Tiles + Actions */}
+          <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
+            {/* Left: Sculpted 3D Ivory Dice */}
+            <div className="flex items-center gap-1.5 sm:gap-2">
               {dieList.map((d) => (
                 <button
                   key={d.id}
                   onClick={() => !d.used && !astrolabeDieUsedThisTurn && selectDie(d.id)}
                   disabled={d.used || astrolabeDieUsedThisTurn}
-                  className="cursor-pointer disabled:cursor-default relative"
+                  className="cursor-pointer disabled:cursor-default"
                   title={d.isEclipse ? 'Кубик Затьмарення' : `Кубик ${d.value}`}
                 >
                   <DieFaceSVG
                     value={d.value}
-                    size={42}
+                    size={46}
                     used={d.used}
                     isEclipse={d.isEclipse}
                     selected={selectedDie?.id === d.id}
                   />
                 </button>
               ))}
-            </div>
-
-            {/* Resources compact */}
-            <div className="flex items-center gap-1.5 pl-1 border-l border-[#D4AF6A]/20">
-              <div
-                className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#182230] border border-[#A379BC]/40 text-xs font-semibold text-[#DFC9EE]"
-                title="Зоряний пил (змінює кубик на ±1 по колу 6↔1)"
-              >
-                <span>✦</span>
-                <span>{player.dust}</span>
-              </div>
-              <div
-                className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#182230] border border-[#D4AF6A]/40 text-xs font-semibold text-[#ECD29B]"
-                title="Місячні монети (2 = покупка на Затьмареному ринку)"
-              >
-                <Coins className="w-3.5 h-3.5" />
-                <span>{player.coins}</span>
+              {/* Compact resources */}
+              <div className="flex flex-col gap-0.5 pl-1.5 border-l border-[#D4AF6A]/25 text-[11px] font-semibold">
+                <span className="text-[#DFC9EE]" title="Зоряний пил">
+                  ✦ {player.dust}
+                </span>
+                <span className="text-[#ECD29B]" title="Місячні монети">
+                  ● {player.coins}
+                </span>
               </div>
             </div>
-          </div>
 
-          {/* 3 Reserve Slots */}
-          <div className="flex items-center gap-1.5">
-            <span className="hidden md:inline text-[10px] uppercase tracking-wider text-[#9FA8B3] mr-0.5">
-              Резерв:
-            </span>
-            {player.reserve.map((tile, slotIdx) => {
-              const isSelected = selectedReserveSlot === slotIdx;
-              const isAllowedByBonus =
-                !freePlaceBonus ||
-                !freePlaceBonus.allowedZones ||
-                (tile ? freePlaceBonus.allowedZones.includes(tile.zone) : false);
-
-              if (!tile) {
+            {/* Center: 3 True Hexagonal Reserve Tiles (like mockup!) */}
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              {player.reserve.map((tile, slotIdx) => {
+                const isSelected = selectedReserveSlot === slotIdx;
+                if (!tile) {
+                  return (
+                    <div
+                      key={slotIdx}
+                      className="w-[54px] h-[58px] hex-tile-clip bg-[#101824] border border-[#D4AF6A]/20 flex items-center justify-center text-[10px] text-[#4E5A6A]"
+                    >
+                      {slotIdx + 1}
+                    </div>
+                  );
+                }
+                const zm = ZONES[tile.zone];
                 return (
-                  <div
-                    key={slotIdx}
-                    className="w-[62px] sm:w-[70px] h-[48px] rounded-lg border border-dashed border-[#D4AF6A]/25 bg-[#121A24]/60 flex items-center justify-center text-[10px] text-[#596472]"
-                  >
-                    #{slotIdx + 1}
+                  <div key={slotIdx} className="relative">
+                    <div
+                      className={`p-[2.5px] hex-tile-clip transition-transform ${
+                        isSelected
+                          ? 'scale-110 bg-[#FFF3C4] shadow-[0_0_16px_rgba(242,217,157,0.75)]'
+                          : freePlaceBonus
+                            ? 'bg-[#E5C67E] animate-gold-pulse'
+                            : 'bg-gradient-to-b from-[#E5C67E] to-[#7D6333]'
+                      }`}
+                    >
+                      <button
+                        onClick={() => selectReserveSlot(slotIdx)}
+                        onContextMenu={(e) => {
+                          e.preventDefault();
+                          inspectTile(tile);
+                        }}
+                        className="w-[52px] h-[56px] hex-tile-clip flex items-center justify-center cursor-pointer"
+                        style={{
+                          background: `radial-gradient(circle at 42% 35%, ${zm.fill}, ${zm.fillDark})`,
+                        }}
+                        title="Оберіть, щоб побудувати (права кнопка — деталі)"
+                      >
+                        <TileChipContent tile={tile} compact />
+                      </button>
+                    </div>
+                    {/* Little round zone/slot badge */}
+                    <button
+                      onClick={() => inspectTile(tile)}
+                      className="absolute -bottom-0.5 -right-0.5 w-4.5 h-4.5 rounded-full bg-[#090E15] border border-[#E5C67E] text-[9px] font-bold text-[#F2D99D] flex items-center justify-center cursor-pointer"
+                      title="Опис плитки"
+                    >
+                      i
+                    </button>
                   </div>
                 );
-              }
-              const zm = ZONES[tile.zone];
-              return (
-                <div key={slotIdx} className="relative">
-                  <button
-                    onClick={() => selectReserveSlot(slotIdx)}
-                    className={`w-[62px] sm:w-[70px] h-[48px] rounded-lg border flex items-center justify-center transition cursor-pointer ${
-                      isSelected
-                        ? 'scale-105 ring-2 ring-[#FFF3C4] shadow-[0_0_14px_rgba(236,210,155,0.45)]'
-                        : isAllowedByBonus && freePlaceBonus
-                          ? 'ring-1 ring-[#ECD29B] animate-gold-pulse'
-                          : 'hover:brightness-110'
-                    }`}
-                    style={{
-                      background: `linear-gradient(165deg, ${zm.fill}, ${zm.fillDark})`,
-                      borderColor: isSelected ? '#FFF3C4' : zm.border,
-                    }}
-                  >
-                    <TileChipContent tile={tile} compact />
-                  </button>
-                  <button
-                    onClick={(ev) => {
-                      ev.stopPropagation();
-                      inspectTile(tile);
-                    }}
-                    className="absolute -top-1 -right-1 p-0.5 rounded-full bg-[#0B1017] border border-[#D4AF6A]/50 text-[#D4AF6A] cursor-pointer"
-                    title="Деталі"
-                  >
-                    <Info className="w-2.5 h-2.5" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+              })}
+            </div>
 
-          {/* Essences quick sell + Dust + Undo + End Turn */}
-          <div className="flex flex-wrap items-center gap-1.5 ml-auto">
-            {/* Owned essences (clickable if sellable with selected die or free bonus) */}
-            <div className="flex items-center gap-1 mr-1">
+            {/* Right: Essences, +2 Dust, Undo, End Turn */}
+            <div className="flex flex-wrap items-center gap-1.5 ml-auto">
               {([1, 2, 3, 4, 5, 6] as DieValue[]).map((et) => {
                 const cnt = player.essences[et] ?? 0;
                 if (cnt === 0) return null;
@@ -246,63 +253,54 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
                         });
                       }
                     }}
-                    className={`flex items-center gap-0.5 px-1.5 py-1 rounded-lg border text-[11px] font-semibold transition ${
+                    className={`flex items-center gap-0.5 px-1.5 py-1 rounded-full border text-[11px] font-semibold transition ${
                       sellOption
-                        ? 'bg-[#1D4B6B]/60 border-[#ECD29B] text-[#FFF3C4] cursor-pointer hover:scale-105'
-                        : 'bg-[#121A24] border-[#D4AF6A]/20 text-[#9FA8B3] cursor-default'
+                        ? 'bg-[#184463]/75 border-[#F2D99D] text-[#FFF3C4] cursor-pointer hover:scale-105'
+                        : 'bg-[#0E1520] border-[#D4AF6A]/20 text-[#9FA8B3]'
                     }`}
-                    title={
-                      sellOption
-                        ? `Продати ${cnt}× Есенцію ${et} (+${cnt * 2} VP, пил: ${sellOption.dustCost})`
-                        : `Есенція ${et}: ${cnt} шт.`
-                    }
                   >
                     <EssenceGemSVG value={et} size={16} />
                     <span>×{cnt}</span>
                   </button>
                 );
               })}
+
+              <button
+                onClick={() => {
+                  if (freeAnyBonus) {
+                    dispatch({ type: 'GATHER_DUST', dieId: '', useFreeBonusId: freeAnyBonus.id });
+                  } else if (selectedDie) {
+                    dispatch({ type: 'GATHER_DUST', dieId: selectedDie.id });
+                  }
+                }}
+                disabled={!selectedDie && !freeAnyBonus}
+                className="px-2.5 py-1.5 rounded-lg border border-[#A379BC]/55 bg-[#2A1D35]/90 hover:bg-[#3A2848] text-[#E6D4F3] text-[11px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition"
+              >
+                +2✦
+              </button>
+
+              <button
+                onClick={undoStep}
+                disabled={turnHistory.length === 0}
+                className="p-1.5 rounded-lg border border-[#D4AF6A]/30 bg-[#101722] hover:bg-[#1E2A3A] text-[#CBD3DD] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition"
+                title="Скасувати (Undo)"
+              >
+                <Undo2 className="w-4 h-4" />
+              </button>
+
+              <button
+                onClick={() => dispatch({ type: 'END_TURN' })}
+                disabled={!canEnd}
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                  canEnd
+                    ? 'bg-gradient-to-r from-[#E5C67E] to-[#B68D44] text-[#0B1017] shadow-[0_0_16px_rgba(212,175,106,0.5)] cursor-pointer animate-gold-pulse'
+                    : 'bg-[#121A24] border border-[#D4AF6A]/20 text-[#687382] cursor-not-allowed'
+                }`}
+              >
+                <span>Хід</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
             </div>
-
-            {/* Gather Dust button */}
-            <button
-              onClick={() => {
-                if (freeAnyBonus) {
-                  dispatch({ type: 'GATHER_DUST', dieId: '', useFreeBonusId: freeAnyBonus.id });
-                } else if (selectedDie) {
-                  dispatch({ type: 'GATHER_DUST', dieId: selectedDie.id });
-                }
-              }}
-              disabled={!selectedDie && !freeAnyBonus}
-              className="px-2.5 py-2 rounded-lg border border-[#A379BC]/55 bg-[#2A1D35] hover:bg-[#3A2848] text-[#E6D4F3] text-xs font-semibold disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition"
-              title="Витратити вибраний кубик, щоб отримати +2 Зоряного пилу"
-            >
-              +2✦ Пил
-            </button>
-
-            {/* Undo button */}
-            <button
-              onClick={undoStep}
-              disabled={turnHistory.length === 0}
-              className="p-2 rounded-lg border border-[#D4AF6A]/30 bg-[#121A24] hover:bg-[#1E2A3A] text-[#CBD3DD] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition"
-              title="Скасувати останню дію цього ходу"
-            >
-              <Undo2 className="w-4 h-4" />
-            </button>
-
-            {/* End Turn button */}
-            <button
-              onClick={() => dispatch({ type: 'END_TURN' })}
-              disabled={!canEnd}
-              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition ${
-                canEnd
-                  ? 'bg-gradient-to-r from-[#D4AF6A] to-[#B68D44] text-[#0B1017] shadow-[0_0_16px_rgba(212,175,106,0.45)] hover:brightness-110 cursor-pointer animate-gold-pulse'
-                  : 'bg-[#182230] border border-[#D4AF6A]/20 text-[#6F7B88] cursor-not-allowed'
-              }`}
-            >
-              <span>Завершити хід</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
           </div>
         </div>
       </div>

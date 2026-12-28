@@ -2,69 +2,27 @@ import React from 'react';
 import type { DieValue, FloraKind, HallKind, Tile, ZoneType } from '../../engine/types';
 import { ESSENCE_NAMES, FLORA_META, ZONES } from '../../engine/catalog';
 
-/** Sleek, noble Art Deco illustration of the white cat Luna (adult fine-art style) */
+const BASE = import.meta.env.BASE_URL;
+
+export function getZoneArtUrl(zone: ZoneType): string {
+  return `${BASE}art/zone_${zone}.jpg`;
+}
+
+export const LUNA_CAT_URL = `${BASE}art/luna_cat.jpg`;
+
+/** Real fine-art editorial white cat Luna (seamlessly blended onto dark obsidian) */
 export const LunaCatSVG: React.FC<{ className?: string; glow?: boolean }> = ({
-  className = 'w-14 h-14',
+  className = 'w-16 h-16',
   glow = true,
 }) => (
-  <svg viewBox="0 0 120 100" className={className} fill="none" aria-label="Біла кішка Луна">
-    <defs>
-      <radialGradient id="lunaHalo" cx="50%" cy="48%" r="48%">
-        <stop offset="0%" stopColor="#F8F2E6" stopOpacity="0.45" />
-        <stop offset="65%" stopColor="#D4AF6A" stopOpacity="0.16" />
-        <stop offset="100%" stopColor="#D4AF6A" stopOpacity="0" />
-      </radialGradient>
-      <linearGradient id="lunaFur" x1="20" y1="15" x2="95" y2="85" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#FFFFFF" />
-        <stop offset="55%" stopColor="#ECE6DA" />
-        <stop offset="100%" stopColor="#CFC6B7" />
-      </linearGradient>
-    </defs>
-    {glow && <circle cx="60" cy="52" r="46" fill="url(#lunaHalo)" />}
-    {/* Subtle crescent behind Luna */}
-    <path
-      d="M66 14a34 34 0 1 0 32 45 27 27 0 1 1-32-45z"
-      stroke="#D4AF6A"
-      strokeWidth="1.2"
-      fill="#D4AF6A"
-      fillOpacity="0.14"
-    />
-    {/* Graceful curved tail */}
-    <path
-      d="M84 68c11-4 17-12 15-21-1-5-4-7-7-5-2 2-1 6-1 9 0 7-4 11-11 12"
-      stroke="#C9BFA9"
-      strokeWidth="5.2"
-      strokeLinecap="round"
-      fill="none"
-    />
-    <path
-      d="M84 68c11-4 17-12 15-21-1-5-4-7-7-5-2 2-1 6-1 9 0 7-4 11-11 12"
-      stroke="url(#lunaFur)"
-      strokeWidth="3.6"
-      strokeLinecap="round"
-      fill="none"
-    />
-    {/* Body & haunches */}
-    <path
-      d="M42 78h40c4 0 6-3 5-7-2-8-6-16-14-19-8-3-16-4-22-9-3-3-4-8-5-13l-1-6-5 6c-3-1-6-1-9 0l-5-6-1 7c-2 4-1 9 2 13 3 4 4 8 3 14-1 6 1 13 4 17 2 2 4 3 8 3z"
-      fill="url(#lunaFur)"
-      stroke="#B5AA97"
-      strokeWidth="1.3"
-      strokeLinejoin="round"
-    />
-    {/* Front leg line */}
-    <path d="M40 53c1 9 1 18 1 25" stroke="#B7AC9A" strokeWidth="1.2" strokeLinecap="round" />
-    {/* Regal collar with tiny gold moon pendant */}
-    <path d="M31 44c5 3 11 4 16 1" stroke="#D4AF6A" strokeWidth="1.8" strokeLinecap="round" />
-    <circle cx="38.5" cy="48.5" r="2.1" fill="#ECD29B" />
-    {/* Refined eyes (almond-shaped, calm noble expression) */}
-    <ellipse cx="32.5" cy="35" rx="1.7" ry="1.15" fill="#2A4252" />
-    <ellipse cx="41.5" cy="35" rx="1.7" ry="1.15" fill="#2A4252" />
-    {/* Tiny nose & ear inner hints */}
-    <path d="M36 38.5h2l-1 1.3z" fill="#C99E9E" />
-    <path d="M27.5 29.5l1-4.5 3.2 3.2" fill="#E3C7C1" fillOpacity="0.65" />
-    <path d="M46.5 29.5l-1-4.5-3.2 3.2" fill="#E3C7C1" fillOpacity="0.65" />
-  </svg>
+  <img
+    src={LUNA_CAT_URL}
+    alt="Біла кішка Луна"
+    draggable={false}
+    className={`object-contain select-none pointer-events-none art-blend ${
+      glow ? 'drop-shadow-[0_0_16px_rgba(242,217,157,0.45)]' : ''
+    } ${className}`}
+  />
 );
 
 /** Crisp Art Deco emblems for each of the 6 jewel zones */
@@ -99,7 +57,7 @@ export const ZoneIconSVG: React.FC<{
             stroke={stroke}
             strokeWidth="1.5"
             fill={stroke}
-            fillOpacity="0.22"
+            fillOpacity="0.24"
             strokeLinejoin="round"
           />
           <path
@@ -107,7 +65,7 @@ export const ZoneIconSVG: React.FC<{
             stroke={stroke}
             strokeWidth="1.5"
             fill={stroke}
-            fillOpacity="0.14"
+            fillOpacity="0.16"
             strokeLinejoin="round"
           />
           <path d="M12 20v-7" stroke={stroke} strokeWidth="1.3" strokeLinecap="round" />
@@ -139,7 +97,7 @@ export const ZoneIconSVG: React.FC<{
             stroke={stroke}
             strokeWidth="1.5"
             fill={stroke}
-            fillOpacity="0.2"
+            fillOpacity="0.22"
             strokeLinejoin="round"
           />
           <circle cx="12" cy="12" r="2" fill={stroke} />
@@ -148,7 +106,7 @@ export const ZoneIconSVG: React.FC<{
     case 'workshop':
       return (
         <svg viewBox="0 0 24 24" className={className} fill="none">
-          <circle cx="12" cy="12" r="4.5" stroke={stroke} strokeWidth="1.5" fill={stroke} fillOpacity="0.18" />
+          <circle cx="12" cy="12" r="4.5" stroke={stroke} strokeWidth="1.5" fill={stroke} fillOpacity="0.2" />
           <circle cx="12" cy="12" r="1.6" fill={stroke} />
           <path
             d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"
@@ -186,17 +144,17 @@ export const FloraIconSVG: React.FC<{ kind: FloraKind; className?: string }> = (
     case 'orchid':
       return (
         <svg viewBox="0 0 24 24" className={className} fill="none">
-          <circle cx="12" cy="7" r="3.5" fill={c} fillOpacity="0.85" />
-          <circle cx="7" cy="13" r="3.5" fill={c} fillOpacity="0.7" />
-          <circle cx="17" cy="13" r="3.5" fill={c} fillOpacity="0.7" />
-          <circle cx="12" cy="16.5" r="2.8" fill={c} fillOpacity="0.95" />
+          <circle cx="12" cy="7" r="3.5" fill={c} fillOpacity="0.88" />
+          <circle cx="7" cy="13" r="3.5" fill={c} fillOpacity="0.72" />
+          <circle cx="17" cy="13" r="3.5" fill={c} fillOpacity="0.72" />
+          <circle cx="12" cy="16.5" r="2.8" fill={c} />
           <circle cx="12" cy="12" r="2" fill="#ECD29B" />
         </svg>
       );
     case 'owl':
       return (
         <svg viewBox="0 0 24 24" className={className} fill="none">
-          <path d="M7 6l2 2h6l2-2 1 6a6 6 0 0 1-12 0l1-6z" fill={c} fillOpacity="0.88" />
+          <path d="M7 6l2 2h6l2-2 1 6a6 6 0 0 1-12 0l1-6z" fill={c} fillOpacity="0.92" />
           <circle cx="9.8" cy="11.5" r="1.6" fill="#182230" />
           <circle cx="14.2" cy="11.5" r="1.6" fill="#182230" />
           <path d="M11.2 13.5h1.6l-.8 1.5z" fill="#D4AF6A" />
@@ -205,29 +163,18 @@ export const FloraIconSVG: React.FC<{ kind: FloraKind; className?: string }> = (
     case 'butterfly':
       return (
         <svg viewBox="0 0 24 24" className={className} fill="none">
-          <path d="M12 12C9 6 3 6 4 11c0 3 4 4 8 1z" fill={c} fillOpacity="0.85" />
-          <path d="M12 12c3-6 9-6 8-1 0 3-4 4-8 1z" fill={c} fillOpacity="0.85" />
-          <path d="M12 12c-3 2-5 6-3 8 2 1 3-3 3-8z" fill={c} fillOpacity="0.65" />
-          <path d="M12 12c3 2 5 6 3 8-2 1-3-3-3-8z" fill={c} fillOpacity="0.65" />
+          <path d="M12 12C9 6 3 6 4 11c0 3 4 4 8 1z" fill={c} fillOpacity="0.9" />
+          <path d="M12 12c3-6 9-6 8-1 0 3-4 4-8 1z" fill={c} fillOpacity="0.9" />
+          <path d="M12 12c-3 2-5 6-3 8 2 1 3-3 3-8z" fill={c} fillOpacity="0.7" />
+          <path d="M12 12c3 2 5 6 3 8-2 1-3-3-3-8z" fill={c} fillOpacity="0.7" />
           <path d="M12 6v13" stroke="#EFE7D8" strokeWidth="1.2" strokeLinecap="round" />
         </svg>
       );
     case 'stag':
       return (
         <svg viewBox="0 0 24 24" className={className} fill="none">
-          <path
-            d="M8 10L5 5M6 7L4 8M16 10l3-5M18 7l2 1"
-            stroke={c}
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
-          <path
-            d="M8 10h8l-1 6-3 4-3-4-1-6z"
-            fill={c}
-            fillOpacity="0.82"
-            stroke={c}
-            strokeWidth="1"
-          />
+          <path d="M8 10L5 5M6 7L4 8M16 10l3-5M18 7l2 1" stroke={c} strokeWidth="1.6" strokeLinecap="round" />
+          <path d="M8 10h8l-1 6-3 4-3-4-1-6z" fill={c} fillOpacity="0.88" stroke={c} strokeWidth="1" />
           <circle cx="10.2" cy="13.5" r="0.9" fill="#0B1017" />
           <circle cx="13.8" cy="13.5" r="0.9" fill="#0B1017" />
         </svg>
@@ -257,100 +204,126 @@ export function getHallShortLabel(kind: HallKind): string {
   }
 }
 
-/** Ivory-and-gold sculpted die face */
+/** 3D Sculpted Ivory & Gold Die face matching the luxury Art Deco mockup */
 export const DieFaceSVG: React.FC<{
   value: DieValue;
   size?: number;
   used?: boolean;
   selected?: boolean;
   isEclipse?: boolean;
-}> = ({ value, size = 44, used = false, selected = false, isEclipse = false }) => {
+}> = ({ value, size = 46, used = false, selected = false, isEclipse = false }) => {
   const pips: Record<DieValue, Array<[number, number]>> = {
-    1: [[50, 50]],
+    1: [[50, 44]],
     2: [
-      [30, 30],
-      [70, 70],
+      [30, 28],
+      [70, 60],
     ],
     3: [
-      [30, 30],
-      [50, 50],
-      [70, 70],
+      [29, 27],
+      [50, 44],
+      [71, 61],
     ],
     4: [
-      [30, 30],
-      [70, 30],
-      [30, 70],
-      [70, 70],
+      [31, 27],
+      [69, 27],
+      [31, 61],
+      [69, 61],
     ],
     5: [
-      [30, 30],
-      [70, 30],
-      [50, 50],
-      [30, 70],
-      [70, 70],
-    ],
-    6: [
       [30, 26],
       [70, 26],
-      [30, 50],
-      [70, 50],
-      [30, 74],
-      [70, 74],
+      [50, 44],
+      [30, 62],
+      [70, 62],
+    ],
+    6: [
+      [31, 24],
+      [69, 24],
+      [31, 44],
+      [69, 44],
+      [31, 64],
+      [69, 64],
     ],
   };
+
+  const uid = isEclipse ? 'ec' : 'iv';
 
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 100 100"
-      className={`transition-transform duration-150 ${used ? 'opacity-30 grayscale' : ''} ${
-        selected ? 'scale-105 drop-shadow-[0_0_12px_rgba(236,210,155,0.65)]' : ''
+      className={`transition-all duration-150 ${used ? 'opacity-28 grayscale' : ''} ${
+        selected
+          ? 'scale-108 -translate-y-0.5 drop-shadow-[0_0_14px_rgba(242,217,157,0.75)]'
+          : 'drop-shadow-[0_6px_8px_rgba(0,0,0,0.65)]'
       }`}
     >
       <defs>
-        <linearGradient id={`dieBg_${isEclipse ? 'e' : 'n'}`} x1="0" y1="0" x2="100" y2="100">
-          <stop offset="0%" stopColor={isEclipse ? '#2D243C' : '#F4EBDC'} />
-          <stop offset="100%" stopColor={isEclipse ? '#130F1D' : '#CBB994'} />
+        <linearGradient id={`dieTop_${uid}`} x1="15" y1="8" x2="85" y2="80" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={isEclipse ? '#4A3A63' : '#FAF3E6'} />
+          <stop offset="55%" stopColor={isEclipse ? '#271E38' : '#E7DAC0'} />
+          <stop offset="100%" stopColor={isEclipse ? '#161121' : '#CBB68E'} />
+        </linearGradient>
+        <linearGradient id={`dieSide_${uid}`} x1="0" y1="76" x2="0" y2="96" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={isEclipse ? '#1A1328' : '#9B8458'} />
+          <stop offset="100%" stopColor={isEclipse ? '#0B0812' : '#6A5634'} />
         </linearGradient>
       </defs>
+      {/* 3D lower beveled edge */}
       <rect
-        x="6"
-        y="6"
-        width="88"
-        height="88"
-        rx="20"
-        fill={`url(#dieBg_${isEclipse ? 'e' : 'n'})`}
-        stroke={selected ? '#F7E3A8' : isEclipse ? '#C79EE5' : '#A98B52'}
-        strokeWidth={selected ? '6' : '3.5'}
+        x="8"
+        y="16"
+        width="84"
+        height="76"
+        rx="18"
+        fill={`url(#dieSide_${uid})`}
+        stroke={selected ? '#FFF4CE' : '#705A34'}
+        strokeWidth="2.5"
       />
+      {/* Top sculpted face */}
+      <rect
+        x="8"
+        y="6"
+        width="84"
+        height="74"
+        rx="18"
+        fill={`url(#dieTop_${uid})`}
+        stroke={selected ? '#FFF3C4' : isEclipse ? '#C79EE5' : '#D4B678'}
+        strokeWidth={selected ? '4.5' : '2.2'}
+      />
+      {/* Inner engraved gold highlight */}
       <rect
         x="14"
-        y="14"
+        y="12"
         width="72"
-        height="72"
+        height="62"
         rx="13"
         fill="none"
-        stroke={isEclipse ? '#D4AF6A' : '#8C7244'}
-        strokeOpacity="0.35"
+        stroke={isEclipse ? '#D4AF6A' : '#FFFFFF'}
+        strokeOpacity={isEclipse ? 0.3 : 0.45}
         strokeWidth="1.5"
       />
+      {/* Recessed sculpted pips */}
       {pips[value].map(([cx, cy], idx) => (
-        <circle
-          key={idx}
-          cx={cx}
-          cy={cy}
-          r="9"
-          fill={isEclipse ? '#ECD29B' : '#2C2318'}
-          stroke={isEclipse ? '#A379BC' : '#8C7244'}
-          strokeWidth="1.5"
-        />
+        <g key={idx}>
+          <circle cx={cx} cy={cy + 1.2} r="8.2" fill={isEclipse ? '#ECD29B' : '#2F251A'} fillOpacity="0.35" />
+          <circle
+            cx={cx}
+            cy={cy}
+            r="7.8"
+            fill={isEclipse ? '#ECD29B' : '#3E2F1E'}
+            stroke={isEclipse ? '#A379BC' : '#9E8250'}
+            strokeWidth="1.3"
+          />
+          <circle cx={cx - 2} cy={cy - 2} r="1.8" fill={isEclipse ? '#FFF8DE' : '#7C6440'} fillOpacity="0.45" />
+        </g>
       ))}
     </svg>
   );
 };
 
-/** Small hexagonal crystal representing a Star Essence (1..6) */
+/** Small crystal gem representing a Star Essence (1..6) */
 export const EssenceGemSVG: React.FC<{ value: DieValue; size?: number }> = ({
   value,
   size = 20,
@@ -358,13 +331,13 @@ export const EssenceGemSVG: React.FC<{ value: DieValue; size?: number }> = ({
   const { color } = ESSENCE_NAMES[value];
   return (
     <span
-      className="inline-flex items-center justify-center rounded-full font-serif-deco font-bold text-[#0B1017] shadow-sm"
+      className="inline-flex items-center justify-center rounded-full font-serif-deco font-bold text-[#0B1017] shadow-md"
       style={{
         width: size,
         height: size,
         fontSize: Math.max(10, Math.round(size * 0.58)),
         background: `radial-gradient(circle at 35% 30%, #ffffff, ${color} 68%, #101620 120%)`,
-        border: `1px solid ${color}`,
+        border: `1.2px solid ${color}`,
       }}
       title={`${ESSENCE_NAMES[value].name} (${value})`}
     >
@@ -373,53 +346,44 @@ export const EssenceGemSVG: React.FC<{ value: DieValue; size?: number }> = ({
   );
 };
 
-/** Tile chip content renderer used in market, reserve, and modals */
+/** Hexagonal illustrated tile miniature used in Market, Reserve, and Modals */
 export const TileChipContent: React.FC<{ tile: Tile; compact?: boolean }> = ({
   tile,
   compact = false,
 }) => {
   const zm = ZONES[tile.zone];
+  const isPool = tile.zone === 'pool';
+  const imgSize = compact ? 'w-10 h-10' : 'w-12 h-12';
+
   return (
-    <div className="flex flex-col items-center justify-center text-center leading-tight gap-0.5">
-      {tile.zone === 'greenhouse' && tile.floraKind ? (
-        <>
-          <FloraIconSVG kind={tile.floraKind} className={compact ? 'w-4 h-4' : 'w-5 h-5'} />
-          <span
-            className={`font-serif-deco font-bold ${compact ? 'text-[11px]' : 'text-xs'}`}
-            style={{ color: zm.text }}
-          >
-            ×{tile.floraCount}
-          </span>
-        </>
-      ) : tile.zone === 'hall' && tile.hallKind ? (
-        <>
-          <ZoneIconSVG zone="hall" className={compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
-          <span
-            className={`font-semibold tracking-tight ${compact ? 'text-[8.5px]' : 'text-[10px]'}`}
-            style={{ color: zm.text }}
-          >
-            {getHallShortLabel(tile.hallKind)}
-          </span>
-        </>
-      ) : tile.zone === 'knowledge' && tile.knowledgeId ? (
-        <>
-          <ZoneIconSVG zone="knowledge" className={compact ? 'w-3.5 h-3.5' : 'w-4 h-4'} />
-          <span
-            className={`font-serif-deco font-bold ${compact ? 'text-[10px]' : 'text-xs'}`}
-            style={{ color: zm.text }}
-          >
-            {tile.knowledgeId}
-          </span>
-        </>
-      ) : (
-        <>
-          <ZoneIconSVG zone={tile.zone} className={compact ? 'w-4 h-4' : 'w-5 h-5'} />
-          {!compact && (
-            <span className="text-[9px] uppercase tracking-wider" style={{ color: zm.text }}>
-              {zm.shortName}
-            </span>
-          )}
-        </>
+    <div className="relative flex flex-col items-center justify-center w-full h-full">
+      <img
+        src={getZoneArtUrl(tile.zone)}
+        alt={zm.name}
+        draggable={false}
+        className={`${imgSize} object-contain pointer-events-none select-none ${
+          isPool ? 'rounded-full scale-95' : 'art-blend scale-110'
+        }`}
+      />
+      {/* Crisp corner pill for tile specifics */}
+      {tile.zone === 'greenhouse' && tile.floraKind && (
+        <span
+          className="absolute -bottom-0.5 right-0 px-1 rounded bg-[#0A1D16]/95 border border-[#52B895]/80 text-[9.5px] font-serif-deco font-bold leading-tight flex items-center gap-0.5"
+          style={{ color: '#D4F7EA' }}
+        >
+          <FloraIconSVG kind={tile.floraKind} className="w-2.5 h-2.5" />
+          {tile.floraCount}
+        </span>
+      )}
+      {tile.zone === 'hall' && tile.hallKind && (
+        <span className="absolute -bottom-0.5 px-1 rounded bg-[#0D131A]/95 border border-[#C2CEDA]/75 text-[8.5px] font-bold text-[#F0F5FA] leading-tight">
+          {getHallShortLabel(tile.hallKind)}
+        </span>
+      )}
+      {tile.zone === 'knowledge' && tile.knowledgeId && (
+        <span className="absolute -bottom-0.5 px-1 rounded bg-[#2B0C14]/95 border border-[#E08B9C]/80 text-[9px] font-serif-deco font-bold text-[#FCE3E8] leading-tight">
+          {tile.knowledgeId}
+        </span>
       )}
     </div>
   );

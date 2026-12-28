@@ -59,7 +59,7 @@ export const LobbyScreen: React.FC = () => {
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Hero */}
         <header className="text-center space-y-2 pt-1">
-          <LunaCatSVG className="w-24 h-20 mx-auto" />
+          <LunaCatSVG className="w-32 h-32 sm:w-40 sm:h-40 mx-auto" />
           <div className="text-[11px] uppercase tracking-[0.35em] text-[#D4AF6A]">
             Дуельна стратегія · Один планшет
           </div>

@@ -10,149 +10,141 @@ export const TopHeader: React.FC<{ game: GameState }> = ({ game }) => {
   const activePid = game.turnOrder[game.activePlayerIndex];
 
   const views: Array<{ id: ViewMode; label: string; shortLabel: string; icon: React.ReactNode }> = [
-    {
-      id: 'overview',
-      label: 'Огляд',
-      shortLabel: 'Огляд',
-      icon: <Columns3 className="w-3.5 h-3.5" />,
-    },
-    {
-      id: 'table',
-      label: 'Загальний стіл',
-      shortLabel: 'Стіл',
-      icon: <LayoutGrid className="w-3.5 h-3.5" />,
-    },
-    {
-      id: 'myBoard',
-      label: 'Моя плашка',
-      shortLabel: 'Моя',
-      icon: <User className="w-3.5 h-3.5" />,
-    },
-    {
-      id: 'opponentBoard',
-      label: 'Суперник',
-      shortLabel: 'Суп.',
-      icon: <Eye className="w-3.5 h-3.5" />,
-    },
+    { id: 'overview', label: 'Огляд', shortLabel: 'Огляд', icon: <Columns3 className="w-3 h-3" /> },
+    { id: 'table', label: 'Загальний стіл', shortLabel: 'Стіл', icon: <LayoutGrid className="w-3 h-3" /> },
+    { id: 'myBoard', label: 'Моя плашка', shortLabel: 'Моя', icon: <User className="w-3 h-3" /> },
+    { id: 'opponentBoard', label: 'Суперник', shortLabel: 'Суп.', icon: <Eye className="w-3 h-3" /> },
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#D4AF6A]/25 bg-[#0B1017]/95 backdrop-blur-md">
-      <div className="max-w-[1680px] mx-auto px-2.5 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2">
-        {/* Left: Player scores & Phase */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* P0 pill */}
+    <header className="sticky top-0 z-30 bg-[#070B11]/88 backdrop-blur-md border-b border-[#D4AF6A]/30">
+      <div className="max-w-[1680px] mx-auto px-2.5 sm:px-4 pt-2 pb-1.5 space-y-1.5">
+        {/* Top luxury bar matching approved mockup: (☾ 14) — I II •III IV V — (🌕 12) */}
+        <div className="flex items-center justify-between gap-2">
+          {/* Player 0 crescent pill */}
           <div
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition ${
-              activePid === 0
-                ? 'bg-[#2C2414] border-[#ECD29B] shadow-[0_0_12px_rgba(236,210,155,0.28)]'
-                : 'bg-[#121A24] border-[#D4AF6A]/25 opacity-80'
+            className={`score-pill rounded-full px-3 py-1 flex items-center gap-2 transition ${
+              activePid === 0 ? 'ring-1 ring-[#F2D99D]/80 shadow-[0_0_16px_rgba(242,217,157,0.32)]' : 'opacity-75'
             }`}
           >
-            <span className="text-[#ECD29B] text-sm">☾</span>
-            <span className="hidden sm:inline text-xs font-medium text-[#EFE7D8] max-w-[90px] truncate">
-              {game.players[0].name}
-            </span>
-            <span className="font-serif-deco font-bold text-base leading-none text-[#ECD29B]">
+            <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" fill="none">
+              <path
+                d="M15.5 3.5a8.5 8.5 0 1 0 5.5 14.5A6.8 6.8 0 1 1 15.5 3.5z"
+                fill="#E8C97F"
+                stroke="#8C7244"
+                strokeWidth="0.9"
+              />
+            </svg>
+            <span className="font-serif-deco font-bold text-2xl leading-none text-[#F3EBDC]">
               {game.players[0].vp}
             </span>
           </div>
 
-          {/* Phase & Round indicator */}
-          <div className="flex flex-col items-center px-1.5">
-            <div className="flex items-center gap-1 text-[11px] font-serif-deco font-bold tracking-widest">
-              {Array.from({ length: game.settings.phasesCount }, (_, i) => {
-                const ph = i + 1;
-                const isCurr = ph === game.phase;
-                const isPast = ph < game.phase;
-                return (
-                  <span
-                    key={ph}
-                    className={
-                      isCurr
-                        ? 'text-[#FFF3C4] underline underline-offset-4 decoration-[#D4AF6A]'
-                        : isPast
-                          ? 'text-[#D4AF6A]/55'
-                          : 'text-[#636F7E]'
-                    }
-                  >
-                    {ROMAN[i]}
-                  </span>
-                );
-              })}
+          {/* Center hairline phase tracker */}
+          <div className="flex-1 flex flex-col items-center">
+            <div className="w-full max-w-xs flex items-center gap-2">
+              <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[#D4AF6A]/60" />
+              <div className="flex items-center gap-2.5 sm:gap-4 font-serif-deco font-semibold text-sm sm:text-base tracking-widest">
+                {Array.from({ length: game.settings.phasesCount }, (_, i) => {
+                  const ph = i + 1;
+                  const isCurr = ph === game.phase;
+                  const isPast = ph < game.phase;
+                  return (
+                    <span
+                      key={ph}
+                      className={
+                        isCurr
+                          ? 'text-[#FFF4CE] flex items-center gap-1'
+                          : isPast
+                            ? 'text-[#D4AF6A]/55'
+                            : 'text-[#6A7482]'
+                      }
+                    >
+                      {isCurr && <span className="w-1.5 h-1.5 rounded-full bg-[#FFE8A3] shadow-[0_0_8px_#FFE8A3]" />}
+                      {ROMAN[i]}
+                    </span>
+                  );
+                })}
+              </div>
+              <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[#D4AF6A]/60" />
             </div>
-            <div className="text-[9.5px] text-[#9FA8B3] tracking-wide">
-              Раунд {game.round}/5
+            <div className="text-[9.5px] tracking-[0.2em] uppercase text-[#9CA6B3]">
+              Раунд {game.round}/5 · {game.players[activePid].name}
             </div>
           </div>
 
-          {/* P1 pill */}
+          {/* Player 1 full moon pill */}
           <div
-            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition ${
-              activePid === 1
-                ? 'bg-[#19283A] border-[#CFE1F2] shadow-[0_0_12px_rgba(207,225,242,0.28)]'
-                : 'bg-[#121A24] border-[#D4AF6A]/25 opacity-80'
+            className={`score-pill rounded-full px-3 py-1 flex items-center gap-2 transition ${
+              activePid === 1 ? 'ring-1 ring-[#CFE1F2]/80 shadow-[0_0_16px_rgba(207,225,242,0.32)]' : 'opacity-75'
             }`}
           >
-            <span className="text-[#CFE1F2] text-sm">◉</span>
-            <span className="hidden sm:inline text-xs font-medium text-[#EFE7D8] max-w-[90px] truncate">
-              {game.players[1].name}
-            </span>
-            <span className="font-serif-deco font-bold text-base leading-none text-[#CFE1F2]">
+            <span className="font-serif-deco font-bold text-2xl leading-none text-[#F3EBDC]">
               {game.players[1].vp}
             </span>
+            <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0">
+              <defs>
+                <radialGradient id="fullMoonG" cx="38%" cy="34%" r="65%">
+                  <stop offset="0%" stopColor="#FFFDF5" />
+                  <stop offset="70%" stopColor="#E6DCC6" />
+                  <stop offset="100%" stopColor="#B8AB90" />
+                </radialGradient>
+              </defs>
+              <circle cx="12" cy="12" r="8.5" fill="url(#fullMoonG)" stroke="#8C7244" strokeWidth="0.9" />
+            </svg>
           </div>
         </div>
 
-        {/* Center: Prominent View Switcher */}
-        <nav
-          aria-label="Перемикач виду поля"
-          className="flex items-center p-0.5 rounded-xl bg-[#121A24] border border-[#D4AF6A]/30 order-3 w-full sm:order-2 sm:w-auto justify-between sm:justify-center"
-        >
-          {views.map((v) => {
-            const active = viewMode === v.id;
-            return (
-              <button
-                key={v.id}
-                onClick={() => setViewMode(v.id)}
-                className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-medium transition cursor-pointer whitespace-nowrap ${
-                  active
-                    ? 'bg-gradient-to-b from-[#D4AF6A] to-[#B08A45] text-[#0B1017] font-semibold shadow-sm'
-                    : 'text-[#CBD3DD] hover:text-[#FFF3C4] hover:bg-white/5'
-                }`}
-              >
-                {v.icon}
-                <span className="sm:hidden">{v.shortLabel}</span>
-                <span className="hidden sm:inline">{v.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+        {/* Ultra-slim secondary switcher row */}
+        <div className="flex items-center justify-between gap-2">
+          <nav
+            aria-label="Перемикач виду поля"
+            className="flex-1 sm:flex-initial flex items-center p-0.5 rounded-lg bg-[#0E1520]/85 border border-[#D4AF6A]/25"
+          >
+            {views.map((v) => {
+              const active = viewMode === v.id;
+              return (
+                <button
+                  key={v.id}
+                  onClick={() => setViewMode(v.id)}
+                  className={`flex-1 sm:flex-initial flex items-center justify-center gap-1 px-2.5 sm:px-3 py-1 rounded-md text-[10.5px] font-medium transition cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-[#D4AF6A]/22 text-[#FFF3C4] border border-[#D4AF6A]/55'
+                      : 'text-[#9FA8B3] hover:text-[#F3EBDC] border border-transparent'
+                  }`}
+                >
+                  {v.icon}
+                  <span className="sm:hidden">{v.shortLabel}</span>
+                  <span className="hidden sm:inline">{v.label}</span>
+                </button>
+              );
+            })}
+          </nav>
 
-        {/* Right: Guide / Log / Lobby */}
-        <div className="flex items-center gap-1.5 order-2 sm:order-3">
-          <button
-            onClick={() => openRules('quick')}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D4AF6A]/40 bg-[#182230] hover:bg-[#223044] text-[#ECD29B] text-xs font-medium cursor-pointer transition"
-            title="Як грати"
-          >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Як грати</span>
-          </button>
-          <button
-            onClick={() => toggleLogModal(true)}
-            className="p-1.5 rounded-lg border border-[#D4AF6A]/25 bg-[#121A24] hover:bg-[#1E2A3A] text-[#CBD3DD] cursor-pointer transition"
-            title="Лог ходів"
-          >
-            <ScrollText className="w-4 h-4" />
-          </button>
-          <button
-            onClick={returnToLobby}
-            className="p-1.5 rounded-lg border border-[#D4AF6A]/25 bg-[#121A24] hover:bg-[#1E2A3A] text-[#CBD3DD] cursor-pointer transition"
-            title="В меню / Лобі"
-          >
-            <Home className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={() => openRules('quick')}
+              className="flex items-center gap-1 px-2 py-1 rounded-md border border-[#D4AF6A]/30 bg-[#0E1520]/80 hover:bg-[#1B2636] text-[#ECD29B] text-[10.5px] cursor-pointer transition"
+              title="Як грати"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Правила</span>
+            </button>
+            <button
+              onClick={() => toggleLogModal(true)}
+              className="p-1 rounded-md border border-[#D4AF6A]/25 bg-[#0E1520]/80 hover:bg-[#1B2636] text-[#CBD3DD] cursor-pointer transition"
+              title="Лог ходів"
+            >
+              <ScrollText className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={returnToLobby}
+              className="p-1 rounded-md border border-[#D4AF6A]/25 bg-[#0E1520]/80 hover:bg-[#1B2636] text-[#CBD3DD] cursor-pointer transition"
+              title="В меню / Лобі"
+            >
+              <Home className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
       </div>
     </header>
