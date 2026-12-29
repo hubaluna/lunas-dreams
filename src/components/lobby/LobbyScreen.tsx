@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { BookOpen, Dices, Music, Play, Shuffle, Star, Volume2, VolumeX } from 'lucide-react';
+import { BookOpen, Bot, Dices, Play, Shuffle, Star, Users, Volume2, VolumeX, Music } from 'lucide-react';
 import { BOARD_MAPS } from '../../engine/maps';
-import type { DiceMode, MapSelectionMode } from '../../engine/types';
+import type { AiDifficulty, DiceMode, MapSelectionMode } from '../../engine/types';
 import { useGameStore } from '../../store/useGameStore';
 import { LunaCatSVG } from '../art/ArtIcons';
 import { MapPreviewMini } from '../board/MapPreviewMini';
@@ -20,6 +20,7 @@ export const LobbyScreen: React.FC = () => {
 
   const [p1Name, setP1Name] = useState('Аліса');
   const [p2Name, setP2Name] = useState('Дмитро');
+  const [aiDifficulty, setAiDifficulty] = useState<AiDifficulty>('none');
   const [mapMode, setMapMode] = useState<MapSelectionMode>('manual');
   const [p1Map, setP1Map] = useState(BOARD_MAPS[0].id);
   const [p2Map, setP2Map] = useState(BOARD_MAPS[1].id);
@@ -27,7 +28,6 @@ export const LobbyScreen: React.FC = () => {
   const [phasesCount, setPhasesCount] = useState<3 | 5>(5);
   const [diceMode, setDiceMode] = useState<DiceMode>('classic');
 
-  // For Draft 3->1 mode
   const [draftPools, setDraftPools] = useState<[string[], string[]]>(() => {
     const ids = BOARD_MAPS.map((m) => m.id);
     return [ids.slice(0, 3), ids.slice(3, 6)];
@@ -43,13 +43,23 @@ export const LobbyScreen: React.FC = () => {
   const handleStart = () => {
     const chosen: [string, string] =
       mapMode === 'mirror' ? [p1Map, p1Map] : [p1Map, p2Map];
+    const finalP2Name =
+      aiDifficulty === 'none'
+        ? p2Name.trim() || 'Гравець 2'
+        : aiDifficulty === 'apprentice'
+          ? 'Луна (Учень)'
+          : aiDifficulty === 'astronomer'
+            ? 'Луна (Астроном)'
+            : 'Луна (Магістр)';
+
     startNewGame({
       phasesCount,
       diceMode,
       mapSelectionMode: mapMode,
-      playerNames: [p1Name.trim() || 'Гравець 1', p2Name.trim() || 'Гравець 2'],
+      playerNames: [p1Name.trim() || 'Гравець 1', finalP2Name],
       selectedMapIds: chosen,
       seed: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0,
+      aiDifficulty,
     });
   };
 
@@ -64,25 +74,25 @@ export const LobbyScreen: React.FC = () => {
         {/* Hero */}
         <header className="text-center space-y-2 pt-1">
           <div className="relative w-40 h-40 sm:w-44 sm:h-44 mx-auto flex items-center justify-center">
-            <div className="absolute inset-2 rounded-full border border-[#D4AF6A]/40 bg-radial from-[#F4DCA1]/16 via-[#D4AF6A]/6 to-transparent" />
-            <div className="absolute inset-0 rounded-full border border-dashed border-[#D4AF6A]/22" />
+            <div className="absolute inset-2 rounded-full border border-[#D4AF6A]/45 bg-radial from-[#F4DCA1]/18 via-[#D4AF6A]/6 to-transparent" />
+            <div className="absolute inset-0 rounded-full border border-dashed border-[#D4AF6A]/25" />
             <LunaCatSVG className="relative w-32 h-28 sm:w-36 sm:h-32" glow />
           </div>
-          <div className="text-[11px] uppercase tracking-[0.35em] text-[#D4AF6A]">
-            Дуельна стратегія · Один планшет
+          <div className="text-[11px] uppercase tracking-[0.35em] text-[#E7C982]">
+            Дуельна стратегія · Планшет або Соло
           </div>
-          <h1 className="font-serif-deco font-bold text-4xl sm:text-6xl tracking-wide text-[#FFF3C4] drop-shadow-[0_4px_18px_rgba(212,175,106,0.22)]">
+          <h1 className="font-serif-deco font-bold text-4xl sm:text-6xl tracking-wide text-[#FFF4CC] drop-shadow-[0_4px_22px_rgba(212,175,106,0.28)]">
             Сни Луни
           </h1>
-          <p className="text-xs sm:text-sm text-[#A8B3C0] max-w-xl mx-auto">
-            8 великих 37-гексових карт · Золотий Міст Луни · Цілі Фаз · Повний огляд столу й кожної плашки
+          <p className="text-xs sm:text-sm text-[#AAB4C1] max-w-xl mx-auto">
+            8 великих 37-гексових карт · Унікальні будівлі й бонуси · Золотий Міст Луни · Цілі Фаз
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2">
             {savedGameAvailable && (
               <button
                 onClick={continueSavedGame}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF6A] to-[#B68D44] text-[#0B1017] font-bold text-sm cursor-pointer hover:brightness-110 shadow-[0_0_20px_rgba(212,175,106,0.35)]"
+                className="brass-button flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm cursor-pointer"
               >
                 <Play className="w-4 h-4 fill-current" />
                 Продовжити збережену партію
@@ -90,17 +100,15 @@ export const LobbyScreen: React.FC = () => {
             )}
             <button
               onClick={() => openRules('quick')}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#D4AF6A]/45 bg-[#121A24] hover:bg-[#1C2838] text-[#ECD29B] font-semibold text-sm cursor-pointer transition"
+              className="obsidian-button flex items-center gap-2 px-4 py-2.5 rounded-xl text-[#F4DCA1] font-semibold text-sm cursor-pointer"
             >
               <BookOpen className="w-4 h-4" />
               Інструкція: як грати
             </button>
             <button
               onClick={toggleMusic}
-              className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer transition ${
-                musicEnabled
-                  ? 'border-[#E7C982] bg-[#D4AF6A]/22 text-[#FFF3C4]'
-                  : 'border-[#D4AF6A]/30 bg-[#0D141F]/85 text-[#9FA8B3] hover:text-[#EFE7D8]'
+              className={`obsidian-button flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold cursor-pointer ${
+                musicEnabled ? '!border-[#F2D58B] text-[#FFF3C4]' : 'text-[#9FA8B3]'
               }`}
               title="Фонова музика"
             >
@@ -109,10 +117,8 @@ export const LobbyScreen: React.FC = () => {
             </button>
             <button
               onClick={toggleSfx}
-              className={`p-2.5 rounded-xl border cursor-pointer transition ${
-                sfxEnabled
-                  ? 'border-[#D4AF6A]/45 bg-[#121A24] text-[#ECD29B]'
-                  : 'border-[#D4AF6A]/25 bg-[#0D141F]/85 text-[#7F8A98]'
+              className={`obsidian-button p-2.5 rounded-xl cursor-pointer ${
+                sfxEnabled ? 'text-[#ECD29B]' : 'text-[#7F8A98]'
               }`}
               title={sfxEnabled ? 'Звуки: вкл' : 'Звуки: вимк'}
             >
@@ -122,61 +128,126 @@ export const LobbyScreen: React.FC = () => {
         </header>
 
         {/* Settings Card */}
-        <section className="art-panel rounded-2xl p-4 sm:p-6 space-y-5">
+        <section className="plaque-panel rounded-2xl p-4 sm:p-6 space-y-5">
+          {/* Play Mode: 2 Players on Tablet vs Solo AI */}
+          <div className="space-y-2.5">
+            <div className="text-xs uppercase tracking-widest text-[#E7C982] font-semibold">
+              Режим гри
+            </div>
+            <div className="grid sm:grid-cols-2 gap-2.5">
+              <button
+                onClick={() => setAiDifficulty('none')}
+                className={`p-3 rounded-xl text-left flex items-center gap-3 cursor-pointer transition border ${
+                  aiDifficulty === 'none'
+                    ? 'bg-gradient-to-r from-[#2D2312] to-[#1A1A26] border-[#F4DCA1] shadow-[0_0_18px_rgba(212,175,106,0.25)]'
+                    : 'recessed-well opacity-80 hover:opacity-100'
+                }`}
+              >
+                <Users className="w-5 h-5 text-[#F4DCA1] shrink-0" />
+                <div>
+                  <div className="font-semibold text-sm text-[#F5EDDF]">2 гравці · Один планшет</div>
+                  <div className="text-[11px] text-[#A4AEB9]">Ходите по черзі з повним оглядом обох полів</div>
+                </div>
+              </button>
+
+              <button
+                onClick={() => setAiDifficulty(aiDifficulty === 'none' ? 'astronomer' : aiDifficulty)}
+                className={`p-3 rounded-xl text-left flex items-center gap-3 cursor-pointer transition border ${
+                  aiDifficulty !== 'none'
+                    ? 'bg-gradient-to-r from-[#1D273A] to-[#271B33] border-[#B489CE] shadow-[0_0_18px_rgba(180,137,206,0.25)]'
+                    : 'recessed-well opacity-80 hover:opacity-100'
+                }`}
+              >
+                <Bot className="w-5 h-5 text-[#DFC0F2] shrink-0" />
+                <div>
+                  <div className="font-semibold text-sm text-[#F5EDDF]">Соло · Проти Архіваріуса Луни (ШІ)</div>
+                  <div className="text-[11px] text-[#A4AEB9]">Ідеально для тренування або партії самому</div>
+                </div>
+              </button>
+            </div>
+
+            {aiDifficulty !== 'none' && (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <span className="text-[11px] text-[#A4AEB9]">Складність ШІ:</span>
+                {(
+                  [
+                    ['apprentice', 'Учень'],
+                    ['astronomer', 'Астроном'],
+                    ['grandmaster', 'Магістр'],
+                  ] as const
+                ).map(([d, lbl]) => (
+                  <button
+                    key={d}
+                    onClick={() => setAiDifficulty(d)}
+                    className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer ${
+                      aiDifficulty === d ? 'brass-button !border-b-2' : 'obsidian-button text-[#CBD3DD]'
+                    }`}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* Players + Quick toggles */}
-          <div className="grid md:grid-cols-2 gap-4">
+          <div className="grid md:grid-cols-2 gap-4 pt-2 border-t border-[#D4AF6A]/18">
             <div className="space-y-3">
-              <div className="text-xs uppercase tracking-widest text-[#D4AF6A] font-semibold">
-                Гравці (на одному планшеті)
+              <div className="text-xs uppercase tracking-widest text-[#E7C982] font-semibold">
+                Імена гравців
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <label className="block">
-                  <span className="text-[11px] text-[#ECD29B] block mb-1">☾ Гравець 1</span>
+                  <span className="text-[11px] text-[#F4DCA1] block mb-1">☾ Гравець 1</span>
                   <input
                     type="text"
                     value={p1Name}
                     onChange={(e) => setP1Name(e.target.value)}
                     maxLength={18}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0B1017] border border-[#D4AF6A]/35 text-sm text-[#EFE7D8] focus:outline-none focus:border-[#ECD29B]"
+                    className="recessed-well w-full px-3 py-2 rounded-lg text-sm text-[#F5EDDF] focus:outline-none focus:border-[#F7E3A8]"
                   />
                 </label>
-                <label className="block">
-                  <span className="text-[11px] text-[#CFE1F2] block mb-1">◉ Гравець 2</span>
-                  <input
-                    type="text"
-                    value={p2Name}
-                    onChange={(e) => setP2Name(e.target.value)}
-                    maxLength={18}
-                    className="w-full px-3 py-2 rounded-lg bg-[#0B1017] border border-[#CFE1F2]/35 text-sm text-[#EFE7D8] focus:outline-none focus:border-[#CFE1F2]"
-                  />
-                </label>
+                {aiDifficulty === 'none' ? (
+                  <label className="block">
+                    <span className="text-[11px] text-[#CFE1F2] block mb-1">◉ Гравець 2</span>
+                    <input
+                      type="text"
+                      value={p2Name}
+                      onChange={(e) => setP2Name(e.target.value)}
+                      maxLength={18}
+                      className="recessed-well w-full px-3 py-2 rounded-lg text-sm text-[#F5EDDF] focus:outline-none focus:border-[#CFE1F2]"
+                    />
+                  </label>
+                ) : (
+                  <div className="flex flex-col justify-end">
+                    <div className="recessed-well px-3 py-2 rounded-lg text-xs text-[#DFC0F2] border-[#B489CE]/40">
+                      ◉ ШІ: Архіваріус ({aiDifficulty === 'apprentice' ? 'Учень' : aiDifficulty === 'astronomer' ? 'Астроном' : 'Магістр'})
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
             <div className="space-y-3">
-              <div className="text-xs uppercase tracking-widest text-[#D4AF6A] font-semibold">
+              <div className="text-xs uppercase tracking-widest text-[#E7C982] font-semibold">
                 Формат партії
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <div>
                   <span className="text-[11px] text-[#9FA8B3] block mb-1">Тривалість</span>
-                  <div className="flex rounded-lg overflow-hidden border border-[#D4AF6A]/30 bg-[#0B1017]">
+                  <div className="recessed-well flex rounded-lg overflow-hidden p-0.5 gap-0.5">
                     <button
                       onClick={() => setPhasesCount(5)}
-                      className={`flex-1 py-2 text-xs font-semibold cursor-pointer transition ${
-                        phasesCount === 5
-                          ? 'bg-[#D4AF6A] text-[#0B1017]'
-                          : 'text-[#CBD3DD] hover:bg-white/5'
+                      className={`flex-1 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${
+                        phasesCount === 5 ? 'brass-button !border-b-2' : 'text-[#CBD3DD]'
                       }`}
                     >
                       5 фаз
                     </button>
                     <button
                       onClick={() => setPhasesCount(3)}
-                      className={`flex-1 py-2 text-xs font-semibold cursor-pointer transition ${
-                        phasesCount === 3
-                          ? 'bg-[#D4AF6A] text-[#0B1017]'
-                          : 'text-[#CBD3DD] hover:bg-white/5'
+                      className={`flex-1 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${
+                        phasesCount === 3 ? 'brass-button !border-b-2' : 'text-[#CBD3DD]'
                       }`}
                     >
                       3 фази
@@ -187,26 +258,20 @@ export const LobbyScreen: React.FC = () => {
                   <span className="text-[11px] text-[#9FA8B3] block mb-1 flex items-center gap-1">
                     <Dices className="w-3 h-3" /> Кубики
                   </span>
-                  <div className="flex rounded-lg overflow-hidden border border-[#D4AF6A]/30 bg-[#0B1017]">
+                  <div className="recessed-well flex rounded-lg overflow-hidden p-0.5 gap-0.5">
                     <button
                       onClick={() => setDiceMode('classic')}
-                      className={`flex-1 py-2 text-xs font-semibold cursor-pointer transition ${
-                        diceMode === 'classic'
-                          ? 'bg-[#D4AF6A] text-[#0B1017]'
-                          : 'text-[#CBD3DD] hover:bg-white/5'
+                      className={`flex-1 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${
+                        diceMode === 'classic' ? 'brass-button !border-b-2' : 'text-[#CBD3DD]'
                       }`}
-                      title="2 власні кубики + спільний Кубик Затьмарення за 1 пил"
                     >
                       Класика
                     </button>
                     <button
                       onClick={() => setDiceMode('astrolabe')}
-                      className={`flex-1 py-2 text-xs font-semibold cursor-pointer transition ${
-                        diceMode === 'astrolabe'
-                          ? 'bg-[#D4AF6A] text-[#0B1017]'
-                          : 'text-[#CBD3DD] hover:bg-white/5'
+                      className={`flex-1 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${
+                        diceMode === 'astrolabe' ? 'brass-button !border-b-2' : 'text-[#CBD3DD]'
                       }`}
-                      title="4 спільні кубики в центрі — розбираєте по черзі"
                     >
                       Астролябія
                     </button>
@@ -217,9 +282,9 @@ export const LobbyScreen: React.FC = () => {
           </div>
 
           {/* Map Selection Mode */}
-          <div className="pt-2 border-t border-[#D4AF6A]/15 space-y-3">
+          <div className="pt-2 border-t border-[#D4AF6A]/18 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="text-xs uppercase tracking-widest text-[#D4AF6A] font-semibold">
+              <div className="text-xs uppercase tracking-widest text-[#E7C982] font-semibold">
                 Вибір карт (8 планшетів · 37 гексів кожен)
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -237,10 +302,8 @@ export const LobbyScreen: React.FC = () => {
                       setMapMode(mId);
                       if (mId === 'draft') rollDraftPools();
                     }}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer transition ${
-                      mapMode === mId
-                        ? 'bg-[#D4AF6A] border-[#ECD29B] text-[#0B1017]'
-                        : 'bg-[#0B1017] border-[#D4AF6A]/30 text-[#CBD3DD] hover:border-[#D4AF6A]/60'
+                    className={`px-3 py-1 rounded-full text-xs font-semibold cursor-pointer transition ${
+                      mapMode === mId ? 'brass-button !border-b-2' : 'obsidian-button text-[#CBD3DD]'
                     }`}
                   >
                     {lbl}
@@ -250,9 +313,9 @@ export const LobbyScreen: React.FC = () => {
             </div>
 
             {mapMode === 'random' ? (
-              <div className="p-6 rounded-xl bg-[#0D141E] border border-dashed border-[#D4AF6A]/35 text-center space-y-2">
-                <Shuffle className="w-7 h-7 text-[#ECD29B] mx-auto" />
-                <div className="text-sm font-medium text-[#EFE7D8]">
+              <div className="recessed-well p-6 rounded-xl text-center space-y-2">
+                <Shuffle className="w-7 h-7 text-[#F4DCA1] mx-auto" />
+                <div className="text-sm font-medium text-[#F5EDDF]">
                   Обидва гравці отримають випадкові різні карти на старті партії!
                 </div>
                 <div className="text-xs text-[#9FA8B3]">
@@ -261,15 +324,14 @@ export const LobbyScreen: React.FC = () => {
               </div>
             ) : (
               <>
-                {/* Player toggle when selecting individual maps */}
                 {mapMode !== 'mirror' && (
                   <div className="flex items-center gap-2 flex-wrap">
                     <button
                       onClick={() => setActivePickPlayer(0)}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition ${
                         activePickPlayer === 0
-                          ? 'bg-[#2C2414] border-[#ECD29B] text-[#ECD29B]'
-                          : 'bg-[#0B1017] border-[#D4AF6A]/20 text-[#9FA8B3]'
+                          ? 'bg-[#2C2414] border-[#F4DCA1] text-[#F4DCA1]'
+                          : 'obsidian-button text-[#9FA8B3]'
                       }`}
                     >
                       ☾ Карта для {p1Name || 'Гравця 1'}:{' '}
@@ -280,16 +342,16 @@ export const LobbyScreen: React.FC = () => {
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition ${
                         activePickPlayer === 1
                           ? 'bg-[#19283A] border-[#CFE1F2] text-[#CFE1F2]'
-                          : 'bg-[#0B1017] border-[#D4AF6A]/20 text-[#9FA8B3]'
+                          : 'obsidian-button text-[#9FA8B3]'
                       }`}
                     >
-                      ◉ Карта для {p2Name || 'Гравця 2'}:{' '}
+                      ◉ Карта для {aiDifficulty === 'none' ? p2Name || 'Гравця 2' : 'ШІ'}:{' '}
                       {BOARD_MAPS.find((m) => m.id === p2Map)?.name}
                     </button>
                     {mapMode === 'draft' && (
                       <button
                         onClick={rollDraftPools}
-                        className="ml-auto flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#D4AF6A]/35 text-[#ECD29B] text-xs cursor-pointer hover:bg-white/5"
+                        className="obsidian-button ml-auto flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[#F4DCA1] text-xs cursor-pointer"
                       >
                         <Shuffle className="w-3.5 h-3.5" />
                         Перетасувати 3+3
@@ -298,7 +360,6 @@ export const LobbyScreen: React.FC = () => {
                   </div>
                 )}
 
-                {/* Map gallery */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {visibleMaps.map((m) => {
                     const selectedForActive =
@@ -325,15 +386,15 @@ export const LobbyScreen: React.FC = () => {
                         }}
                         className={`text-left rounded-xl p-2.5 border transition cursor-pointer flex flex-col gap-1.5 ${
                           selectedForActive
-                            ? 'bg-[#1D2838] border-[#ECD29B] shadow-[0_0_16px_rgba(212,175,106,0.28)]'
-                            : 'bg-[#0E1520] border-[#D4AF6A]/20 hover:border-[#D4AF6A]/55'
+                            ? 'bg-gradient-to-b from-[#232F42] to-[#131B28] border-[#F4DCA1] shadow-[0_0_20px_rgba(212,175,106,0.28)]'
+                            : 'recessed-well hover:border-[#D4AF6A]/60'
                         }`}
                       >
-                        <div className="relative rounded-lg bg-[#090E14] p-1 border border-[#D4AF6A]/15">
+                        <div className="relative rounded-lg bg-[#070B11] p-1 border border-[#D4AF6A]/18">
                           <MapPreviewMini map={m} className="w-full h-28" />
                           <div className="absolute top-1.5 right-1.5 flex gap-1">
                             {chosenByP0 && (
-                              <span className="px-1.5 py-0.5 rounded bg-[#D4AF6A] text-[#0B1017] text-[9px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded bg-[#E7C982] text-[#0B1017] text-[9px] font-bold">
                                 ☾
                               </span>
                             )}
@@ -346,10 +407,10 @@ export const LobbyScreen: React.FC = () => {
                         </div>
                         <div className="flex items-start justify-between gap-1">
                           <div>
-                            <div className="font-serif-deco font-bold text-base leading-tight text-[#EFE7D8]">
+                            <div className="font-serif-deco font-bold text-base leading-tight text-[#F5EDDF]">
                               {m.name}
                             </div>
-                            <div className="text-[10.5px] text-[#D4AF6A]">{m.subtitle}</div>
+                            <div className="text-[10.5px] text-[#E7C982]">{m.subtitle}</div>
                           </div>
                           <div className="flex shrink-0 pt-0.5">
                             {Array.from({ length: 3 }, (_, i) => (
@@ -357,7 +418,7 @@ export const LobbyScreen: React.FC = () => {
                                 key={i}
                                 className={`w-3 h-3 ${
                                   i < m.difficulty
-                                    ? 'text-[#ECD29B] fill-[#ECD29B]'
+                                    ? 'text-[#F4DCA1] fill-[#F4DCA1]'
                                     : 'text-[#3B4654]'
                                 }`}
                               />
@@ -373,11 +434,10 @@ export const LobbyScreen: React.FC = () => {
             )}
           </div>
 
-          {/* Start CTA */}
           <div className="flex justify-center pt-2">
             <button
               onClick={handleStart}
-              className="px-10 py-3.5 rounded-2xl bg-gradient-to-r from-[#E2C178] via-[#D4AF6A] to-[#B68D44] text-[#0B1017] font-serif-deco font-bold text-2xl tracking-wide shadow-[0_0_28px_rgba(212,175,106,0.4)] hover:brightness-110 active:scale-[0.99] transition cursor-pointer"
+              className="brass-button px-12 py-3.5 rounded-2xl font-serif-deco font-bold text-2xl tracking-wide cursor-pointer"
             >
               Почати партію
             </button>

@@ -156,6 +156,8 @@ export interface PhaseGoalInstance {
   scores?: [number, number];
 }
 
+export type AiDifficulty = 'none' | 'apprentice' | 'astronomer' | 'grandmaster';
+
 export interface GameSettings {
   phasesCount: 3 | 5;
   diceMode: DiceMode;
@@ -163,6 +165,7 @@ export interface GameSettings {
   playerNames: [string, string];
   selectedMapIds: [string, string];
   seed: number;
+  aiDifficulty?: AiDifficulty;
 }
 
 export interface GameState {
@@ -219,6 +222,7 @@ export interface KnowledgeDef {
   id: string;
   name: string;
   kind: 'passive' | 'endgame';
+  microBadge: string;
   shortText: string;
   description: string;
 }

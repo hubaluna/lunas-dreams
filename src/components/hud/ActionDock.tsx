@@ -4,7 +4,15 @@ import { ZONE_LIST, ZONES } from '../../engine/catalog';
 import { getLegalSellEssences } from '../../engine/legalMoves';
 import type { DieValue, GameState } from '../../engine/types';
 import { useGameStore } from '../../store/useGameStore';
-import { DieFaceSVG, EssenceGemSVG, HexTileButton, ZoneIconSVG } from '../art/ArtIcons';
+import {
+  DieFaceSVG,
+  EssenceGemSVG,
+  HexTileButton,
+  MoonCoinSVG,
+  StarDustSVG,
+  ZoneIconSVG,
+} from '../art/ArtIcons';
+import { TurnCoachBar } from './TurnCoachBar';
 
 export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
   const {
@@ -13,6 +21,7 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
     turnHistory,
     astrolabeDieUsedThisTurn,
     viewMode,
+    aiThinking,
     selectDie,
     selectReserveSlot,
     setViewMode,
@@ -28,7 +37,7 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
   const isAstrolabe = game.settings.diceMode === 'astrolabe';
   const dieList = isAstrolabe ? game.astrolabeDice : player.dice;
   const selectedDie =
-    !astrolabeDieUsedThisTurn && selectedDieId
+    !aiThinking && !astrolabeDieUsedThisTurn && selectedDieId
       ? dieList.find((d) => d.id === selectedDieId && !d.used) ?? null
       : null;
 
@@ -39,35 +48,37 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
   const lunaFreeBonus = game.pendingBonuses.find((b) => b.kind === 'LUNA_FREE_DRAFT');
   const topBonus = game.pendingBonuses[0] ?? null;
 
-  const sellableList = freeSellBonus
-    ? getLegalSellEssences(player, null, true)
-    : freeAnyBonus
+  const sellableList = aiThinking
+    ? []
+    : freeSellBonus
       ? getLegalSellEssences(player, null, true)
-      : selectedDie
-        ? getLegalSellEssences(player, selectedDie.value, false)
-        : [];
+      : freeAnyBonus
+        ? getLegalSellEssences(player, null, true)
+        : selectedDie
+          ? getLegalSellEssences(player, selectedDie.value, false)
+          : [];
 
   const allDiceDone = isAstrolabe
     ? astrolabeDieUsedThisTurn || game.astrolabeDice.every((d) => d.used)
     : player.dice.every((d) => d.used);
 
-  const canEnd = allDiceDone && game.pendingBonuses.length === 0;
+  const canEnd = !aiThinking && allDiceDone && game.pendingBonuses.length === 0;
 
   return (
     <div className="sticky bottom-0 z-30">
-      {/* Compact 6-jewel legend strip right above dock matching approved mockup */}
+      {/* Compact 6-jewel legend strip right above dock */}
       <div className="flex justify-center pb-1 pointer-events-none">
-        <div className="pointer-events-auto flex items-center gap-1.5 px-3 py-1 rounded-t-xl bg-[#090E16]/94 border-t border-x border-[#D4AF6A]/48 shadow-[0_-4px_16px_rgba(0,0,0,0.48)]">
+        <div className="pointer-events-auto flex items-center gap-1.5 px-3 py-1 rounded-t-xl bg-[#090E16]/96 border-t border-x border-[#D4AF6A]/52 shadow-[0_-6px_18px_rgba(0,0,0,0.58)]">
           {ZONE_LIST.map((z) => {
             const zm = ZONES[z];
             const isFocus = game.lunaFocusZone === z;
             return (
               <button
                 key={z}
-                onClick={() => openRules('zones')}
+                onClick={() => openRules('buildings')}
                 title={`${zm.name}: ${zm.shortRule}${isFocus ? ' (Погляд Луни +3!)' : ''}`}
                 className={`relative w-7 h-7 p-[1.5px] hex-tile-clip flex items-center justify-center transition cursor-pointer hover:scale-110 ${
-                  isFocus ? 'bg-[#FFE8A3] shadow-[0_0_10px_#FFE8A3]' : 'bg-[#B99652]'
+                  isFocus ? 'bg-[#FFE8A3] shadow-[0_0_12px_#FFE8A3]' : 'bg-[#B99652]'
                 }`}
               >
                 <div
@@ -86,12 +97,15 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
 
       {/* Main astrolabe brass dock */}
       <div className="astrolabe-dock">
-        <div className="max-w-[1680px] mx-auto px-2.5 sm:px-4 py-2 space-y-2">
+        <div className="max-w-[1680px] mx-auto px-2.5 sm:px-4 py-2 space-y-1.5">
+          {/* Live contextual Turn Coach */}
+          <TurnCoachBar game={game} />
+
           {/* Pending Bonus Banner */}
-          {topBonus && (
-            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#382C13] via-[#262015] to-[#382C13] border border-[#ECD29B]/75">
-              <div className="flex items-center gap-2 text-xs text-[#FFF3C4]">
-                <Sparkles className="w-4 h-4 text-[#ECD29B] shrink-0" />
+          {topBonus && !aiThinking && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#3D2E11] via-[#282012] to-[#3D2E11] border border-[#F4DCA1]/80 shadow-lg">
+              <div className="flex items-center gap-2 text-xs text-[#FFF4CC]">
+                <Sparkles className="w-4 h-4 text-[#F4DCA1] shrink-0" />
                 <span>
                   <strong>Бонус ({topBonus.source}):</strong>{' '}
                   {topBonus.kind === 'FREE_ANY_ACTION' &&
@@ -110,7 +124,7 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
                 {(poolBonus || lunaFreeBonus) && viewMode !== 'table' && viewMode !== 'overview' && (
                   <button
                     onClick={() => setViewMode('table')}
-                    className="px-2.5 py-1 rounded-lg bg-[#D4AF6A] text-[#0B1017] text-[11px] font-bold cursor-pointer"
+                    className="brass-button px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer"
                   >
                     До столу
                   </button>
@@ -118,14 +132,14 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
                 {freePlaceBonus && viewMode === 'table' && (
                   <button
                     onClick={() => setViewMode('myBoard')}
-                    className="px-2.5 py-1 rounded-lg bg-[#D4AF6A] text-[#0B1017] text-[11px] font-bold cursor-pointer"
+                    className="brass-button px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer"
                   >
                     На карту
                   </button>
                 )}
                 <button
                   onClick={() => dispatch({ type: 'SKIP_PENDING_BONUS', bonusId: topBonus.id })}
-                  className="px-2 py-1 rounded-lg border border-[#9FA8B3]/50 text-[#CBD3DD] text-[11px] cursor-pointer"
+                  className="obsidian-button px-2 py-1 rounded-lg text-[#CBD3DD] text-[11px] cursor-pointer"
                 >
                   Пропустити
                 </button>
@@ -133,47 +147,51 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
             </div>
           )}
 
-          {/* Sculpted Dice + True Hex Reserve Tiles + Actions */}
+          {/* Sculpted Dice Tray + Hex Reserve Sockets + Tactile Actions */}
           <div className="flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
-            {/* Left: Sculpted 3D Ivory Dice */}
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              {dieList.map((d) => (
-                <button
-                  key={d.id}
-                  onClick={() => !d.used && !astrolabeDieUsedThisTurn && selectDie(d.id)}
-                  disabled={d.used || astrolabeDieUsedThisTurn}
-                  className="cursor-pointer disabled:cursor-default"
-                  title={d.isEclipse ? 'Кубик Затьмарення' : `Кубик ${d.value}`}
-                >
-                  <DieFaceSVG
-                    value={d.value}
-                    size={46}
-                    used={d.used}
-                    isEclipse={d.isEclipse}
-                    selected={selectedDie?.id === d.id}
-                  />
-                </button>
-              ))}
-              <div className="flex flex-col gap-0.5 pl-1.5 border-l border-[#D4AF6A]/25 text-[11px] font-semibold">
-                <span className="text-[#E3CEF2]" title="Зоряний пил">
-                  ✦ {player.dust}
+            {/* Left: Recessed Dice Tray & 3D Tokens */}
+            <div className="recessed-well rounded-xl px-2.5 py-1.5 flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
+                {dieList.map((d) => (
+                  <button
+                    key={d.id}
+                    onClick={() => !aiThinking && !d.used && !astrolabeDieUsedThisTurn && selectDie(d.id)}
+                    disabled={aiThinking || d.used || astrolabeDieUsedThisTurn}
+                    className="cursor-pointer disabled:cursor-default"
+                    title={d.isEclipse ? 'Кубик Затьмарення' : `Кубик ${d.value}`}
+                  >
+                    <DieFaceSVG
+                      value={d.value}
+                      size={44}
+                      used={d.used}
+                      isEclipse={d.isEclipse}
+                      selected={selectedDie?.id === d.id}
+                    />
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-col gap-1 pl-2 border-l border-[#D4AF6A]/25 text-xs font-semibold">
+                <span className="flex items-center gap-1 text-[#EAD7F7]" title="Зоряний пил">
+                  <StarDustSVG size={15} />
+                  {player.dust}
                 </span>
-                <span className="text-[#F4DCA1]" title="Місячні монети">
-                  ● {player.coins}
+                <span className="flex items-center gap-1 text-[#F7E3A8]" title="Місячні монети">
+                  <MoonCoinSVG size={15} />
+                  {player.coins}
                 </span>
               </div>
             </div>
 
-            {/* Center: 3 True Hexagonal Reserve Tiles */}
-            <div className="flex items-center gap-2 sm:gap-2.5">
+            {/* Center: 3 Carved Hexagonal Reserve Sockets */}
+            <div className="recessed-well rounded-xl px-2.5 py-1 flex items-center gap-2">
               {player.reserve.map((tile, slotIdx) => {
                 if (!tile) {
                   return (
                     <div
                       key={slotIdx}
-                      className="w-[54px] h-[58px] p-[1.5px] hex-tile-clip bg-[#D4AF6A]/20 flex items-center justify-center"
+                      className="w-[58px] h-[64px] p-[1.5px] hex-tile-clip bg-[#D4AF6A]/20 flex items-center justify-center"
                     >
-                      <div className="w-full h-full hex-tile-clip bg-[#0E1520] flex items-center justify-center text-[10px] text-[#556171]">
+                      <div className="w-full h-full hex-tile-clip bg-[#070B11] flex items-center justify-center text-[11px] font-serif-deco text-[#4E5A6A]">
                         {slotIdx + 1}
                       </div>
                     </div>
@@ -192,7 +210,7 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
                     size="sm"
                     selected={isSelected}
                     highlighted={isBonusTarget}
-                    onClick={() => selectReserveSlot(slotIdx)}
+                    onClick={() => !aiThinking && selectReserveSlot(slotIdx)}
                     onInspect={(e) => {
                       e.stopPropagation();
                       inspectTile(tile);
@@ -203,7 +221,7 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
               })}
             </div>
 
-            {/* Right: Essences, +2 Dust, Undo, End Turn */}
+            {/* Right: Essences, +2 Dust, Undo, Physical Brass End Turn Button */}
             <div className="flex flex-wrap items-center gap-1.5 ml-auto">
               {([1, 2, 3, 4, 5, 6] as DieValue[]).map((et) => {
                 const cnt = player.essences[et] ?? 0;
@@ -241,11 +259,16 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
                         });
                       }
                     }}
-                    className={`flex items-center gap-0.5 px-1.5 py-1 rounded-full border text-[11px] font-semibold transition ${
+                    className={`flex items-center gap-1 px-2 py-1 rounded-full border text-[11px] font-semibold transition ${
                       sellOption
-                        ? 'bg-[#164261]/75 border-[#F4DCA1] text-[#FFF3C4] cursor-pointer hover:scale-105'
-                        : 'bg-[#0E1520] border-[#D4AF6A]/20 text-[#9FA8B3]'
+                        ? 'bg-[#174667]/85 border-[#F4DCA1] text-[#FFF3C4] cursor-pointer hover:scale-105 shadow-[0_0_12px_rgba(244,220,161,0.35)]'
+                        : 'bg-[#0C121C] border-[#D4AF6A]/22 text-[#9FA8B3]'
                     }`}
+                    title={
+                      sellOption
+                        ? `Продати ${cnt}× Есенцію ${et} (+${cnt * 2} VP, +1 монета)`
+                        : `Есенція ${et}: ${cnt} шт.`
+                    }
                   >
                     <EssenceGemSVG value={et} size={16} />
                     <span>×{cnt}</span>
@@ -262,16 +285,18 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
                   }
                 }}
                 disabled={!selectedDie && !freeAnyBonus}
-                className="px-2.5 py-1.5 rounded-lg border border-[#B489CE]/55 bg-[#2A1D35]/90 hover:bg-[#3A2848] text-[#E9D7F6] text-[11px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer transition"
+                className="obsidian-button flex items-center gap-1 px-2.5 py-2 rounded-lg text-[#EAD7F7] text-[11px] font-semibold disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                title="Витратити вибраний кубик на +2 Зоряного пилу"
               >
-                +2✦
+                <span>+2</span>
+                <StarDustSVG size={14} />
               </button>
 
               <button
                 onClick={undoStep}
-                disabled={turnHistory.length === 0}
-                className="p-1.5 rounded-lg border border-[#D4AF6A]/30 bg-[#101722] hover:bg-[#1E2A3A] text-[#CBD3DD] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer transition"
-                title="Скасувати (Undo)"
+                disabled={aiThinking || turnHistory.length === 0}
+                className="obsidian-button p-2 rounded-lg text-[#CBD3DD] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+                title="Скасувати останню дію цього ходу (Undo)"
               >
                 <Undo2 className="w-4 h-4" />
               </button>
@@ -279,10 +304,10 @@ export const ActionDock: React.FC<{ game: GameState }> = ({ game }) => {
               <button
                 onClick={() => dispatch({ type: 'END_TURN' })}
                 disabled={!canEnd}
-                className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold ${
                   canEnd
-                    ? 'bg-gradient-to-r from-[#E7C982] to-[#B68D44] text-[#0B1017] shadow-[0_0_16px_rgba(212,175,106,0.52)] cursor-pointer animate-gold-pulse'
-                    : 'bg-[#121A24] border border-[#D4AF6A]/20 text-[#687382] cursor-not-allowed'
+                    ? 'brass-button cursor-pointer animate-gold-pulse'
+                    : 'obsidian-button text-[#626E7C] opacity-70 cursor-not-allowed'
                 }`}
               >
                 <span>Хід</span>

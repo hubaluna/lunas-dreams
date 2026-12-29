@@ -6,14 +6,19 @@ import {
   FinalScoreModal,
   LogModal,
   PassTurnBanner,
+  PhaseSummaryModal,
   ReplaceReserveModal,
+  RewardToast,
   TileInspectorModal,
 } from './components/hud/Modals';
+import { findMarketSectorsForZone } from './components/hud/TurnCoachBar';
 import { TopHeader } from './components/hud/TopHeader';
 import { RulesModal } from './components/guide/RulesModal';
 import { HexBoardSVG } from './components/board/HexBoardSVG';
 import { LobbyScreen } from './components/lobby/LobbyScreen';
 import { SharedTable } from './components/table/SharedTable';
+import { chooseNextAiAction } from './engine/ai';
+import { ZONES } from './engine/catalog';
 import { getLegalPlacementsWithCurrentDust } from './engine/legalMoves';
 import type { ActionPreview, MapHexTemplate, Tile } from './engine/types';
 import { useGameStore } from './store/useGameStore';
@@ -27,15 +32,30 @@ export function App() {
     selectedReserveSlot,
     confirmHexId,
     astrolabeDieUsedThisTurn,
+    phaseSummary,
     setConfirmHexId,
+    setCoachHint,
+    setAiThinking,
     dispatch,
     inspectTile,
+    inspectKnowledgeById,
+    selectReserveSlot,
     setViewMode,
   } = useGameStore();
 
   const activePid = game ? game.turnOrder[game.activePlayerIndex] : 0;
   const opponentPid: 0 | 1 = activePid === 0 ? 1 : 0;
+  const aiDifficulty = game?.settings.aiDifficulty ?? 'none';
+  const isAiTurn = Boolean(
+    screen === 'game' &&
+      game &&
+      game.status === 'playing' &&
+      aiDifficulty !== 'none' &&
+      activePid === 1 &&
+      !phaseSummary,
+  );
 
+  // Inject runtime background image URL & unlock Web Audio on first user gesture
   useEffect(() => {
     document.documentElement.style.setProperty(
       '--bg-celestial-img',
@@ -49,10 +69,47 @@ export function App() {
     return () => window.removeEventListener('pointerdown', unlockOnce);
   }, []);
 
+  // Smart Solo AI opponent ("Архіваріус Луни") auto-step loop
+  useEffect(() => {
+    if (!isAiTurn || !game || aiDifficulty === 'none') {
+      setAiThinking(false);
+      return;
+    }
+
+    setAiThinking(true);
+    const timer = window.setTimeout(() => {
+      const latest = useGameStore.getState();
+      if (
+        !latest.game ||
+        latest.game.status !== 'playing' ||
+        latest.game.turnOrder[latest.game.activePlayerIndex] !== 1 ||
+        latest.phaseSummary
+      ) {
+        latest.setAiThinking(false);
+        return;
+      }
+      const act = chooseNextAiAction(
+        latest.game,
+        aiDifficulty,
+        latest.astrolabeDieUsedThisTurn,
+      );
+      latest.dispatch(act);
+    }, 680);
+
+    return () => window.clearTimeout(timer);
+  }, [
+    isAiTurn,
+    game,
+    aiDifficulty,
+    astrolabeDieUsedThisTurn,
+    phaseSummary,
+    setAiThinking,
+  ]);
+
   // Compute legal target hexes for active player when a Reserve tile is selected
   const legalHexMap = useMemo(() => {
     const map = new Map<string, { preview: ActionPreview; dustCost: number; neededValue: number }>();
-    if (!game || selectedReserveSlot === null) return map;
+    if (!game || selectedReserveSlot === null || isAiTurn) return map;
 
     const player = game.players[activePid];
     const tile = player.reserve[selectedReserveSlot];
@@ -98,7 +155,7 @@ export function App() {
       });
     }
     return map;
-  }, [game, activePid, selectedReserveSlot, selectedDieId, astrolabeDieUsedThisTurn]);
+  }, [game, activePid, selectedReserveSlot, selectedDieId, astrolabeDieUsedThisTurn, isAiTurn]);
 
   const handleActiveBoardHexClick = (hex: MapHexTemplate, placed: Tile | undefined) => {
     if (!game) return;
@@ -106,17 +163,38 @@ export function App() {
       inspectTile(placed);
       return;
     }
+    if (isAiTurn) return;
 
+    const player = game.players[activePid];
     const legal = legalHexMap.get(hex.id);
-    if (!legal || selectedReserveSlot === null) return;
 
-    // 2-tap confirmation on touchscreens to prevent accidental placement (1st tap highlights & shows confirm, 2nd places)
+    // Smart 1-Tap Hex Auto-Match: if player taps an empty hex without a matching Reserve tile selected
+    if (!legal) {
+      const matchingSlot = player.reserve.findIndex((t) => t && t.zone === hex.zone);
+      if (matchingSlot !== -1 && matchingSlot !== selectedReserveSlot) {
+        selectReserveSlot(matchingSlot, true);
+        setCoachHint(
+          `Автовибір плитки «${ZONES[hex.zone].name}» із Резерву #${matchingSlot + 1}. Тепер оберіть підсвічений гекс!`,
+        );
+        return;
+      }
+      const marketSectors = findMarketSectorsForZone(game, hex.zone);
+      setCoachHint(
+        marketSectors.length > 0
+          ? `У Резерві немає «${ZONES[hex.zone].name}». Візьміть її на Загальному столі (сектори: ${marketSectors.join(', ')}).`
+          : `Щоб побудувати тут «${ZONES[hex.zone].name} (${hex.dieValue})», спершу візьміть таку плитку на ринку.`,
+      );
+      return;
+    }
+
+    if (selectedReserveSlot === null) return;
+
+    // 2-tap confirmation on touchscreens to prevent accidental placement
     if (confirmHexId !== hex.id) {
       setConfirmHexId(hex.id);
       return;
     }
 
-    const player = game.players[activePid];
     const freePlaceBonus = game.pendingBonuses.find((b) => b.kind === 'FREE_PLACE_FROM_RESERVE');
     const freeAnyBonus = game.pendingBonuses.find((b) => b.kind === 'FREE_ANY_ACTION');
 
@@ -174,20 +252,19 @@ export function App() {
     <div className="min-h-screen flex flex-col celestial-bg">
       <TopHeader game={game} />
       <PassTurnBanner />
+      <RewardToast />
 
       {/* Confirm Placement Floating Pill */}
       {confirmHexId && confirmInfo && (
-        <div className="fixed bottom-28 sm:bottom-24 inset-x-0 z-40 flex justify-center px-3 pointer-events-none">
-          <div className="pointer-events-auto flex items-center gap-3 px-4 py-2 rounded-2xl bg-[#182230]/96 border border-[#FFF3C4] shadow-[0_8px_32px_rgba(0,0,0,0.7)]">
-            <div className="text-xs text-[#EFE7D8]">
-              <strong className="text-[#ECD29B]">
-                +{confirmInfo.preview.totalPoints} VP
-              </strong>
+        <div className="fixed bottom-32 sm:bottom-28 inset-x-0 z-40 flex justify-center px-3 pointer-events-none">
+          <div className="pointer-events-auto plaque-panel art-gold-frame flex items-center gap-3 px-4 py-2 rounded-2xl">
+            <div className="text-xs text-[#F5EDDF]">
+              <strong className="text-[#F7E3A8]">+{confirmInfo.preview.totalPoints} VP</strong>
               {confirmInfo.dustCost > 0 && (
-                <span className="text-[#DFC9EE]"> · -{confirmInfo.dustCost}✦ пилу</span>
+                <span className="text-[#EAD7F7]"> · -{confirmInfo.dustCost}✦ пилу</span>
               )}
               {confirmInfo.preview.extraNotes.length > 0 && (
-                <span className="text-[#A8B3C0] hidden sm:inline">
+                <span className="text-[#A4AEB9] hidden sm:inline">
                   {' '}
                   · {confirmInfo.preview.extraNotes[0]}
                 </span>
@@ -198,13 +275,13 @@ export function App() {
                 const fakeHex = { id: confirmHexId } as MapHexTemplate;
                 handleActiveBoardHexClick(fakeHex, undefined);
               }}
-              className="px-3 py-1 rounded-lg bg-[#D4AF6A] text-[#0B1017] text-xs font-bold cursor-pointer"
+              className="brass-button px-3 py-1 rounded-lg text-xs font-bold cursor-pointer"
             >
               Побудувати
             </button>
             <button
               onClick={() => setConfirmHexId(null)}
-              className="px-2 py-1 rounded-lg border border-[#9FA8B3]/40 text-[#CBD3DD] text-xs cursor-pointer"
+              className="obsidian-button px-2.5 py-1 rounded-lg text-[#CBD3DD] text-xs cursor-pointer"
             >
               Ні
             </button>
@@ -212,11 +289,10 @@ export function App() {
         </div>
       )}
 
-      {/* Main Content Area — adapts cleanly to ViewMode */}
+      {/* Main Content Area */}
       <main className="flex-1 max-w-[1680px] w-full mx-auto px-2 sm:px-3.5 py-2.5 flex flex-col">
         {viewMode === 'overview' && (
           <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
-            {/* Player 0 Board (Left 4 cols on landscape) */}
             <div className="lg:col-span-4 flex flex-col">
               <HexBoardSVG
                 player={game.players[0]}
@@ -224,6 +300,7 @@ export function App() {
                 compact
                 legalHexMap={activePid === 0 ? legalHexMap : undefined}
                 confirmHexId={activePid === 0 ? confirmHexId : null}
+                onInspectKnowledge={inspectKnowledgeById}
                 onHexClick={
                   activePid === 0
                     ? handleActiveBoardHexClick
@@ -232,12 +309,10 @@ export function App() {
               />
             </div>
 
-            {/* Shared Table (Center 4 cols on landscape) */}
             <div className="lg:col-span-4 flex flex-col min-h-[420px]">
               <SharedTable game={game} />
             </div>
 
-            {/* Player 1 Board (Right 4 cols on landscape) */}
             <div className="lg:col-span-4 flex flex-col">
               <HexBoardSVG
                 player={game.players[1]}
@@ -245,6 +320,7 @@ export function App() {
                 compact
                 legalHexMap={activePid === 1 ? legalHexMap : undefined}
                 confirmHexId={activePid === 1 ? confirmHexId : null}
+                onInspectKnowledge={inspectKnowledgeById}
                 onHexClick={
                   activePid === 1
                     ? handleActiveBoardHexClick
@@ -268,18 +344,20 @@ export function App() {
               isActive
               legalHexMap={legalHexMap}
               confirmHexId={confirmHexId}
+              onInspectKnowledge={inspectKnowledgeById}
               onHexClick={handleActiveBoardHexClick}
             />
-            {selectedReserveSlot === null && (
+            {selectedReserveSlot === null && !isAiTurn && (
               <div className="text-center text-xs text-[#9FA8B3]">
-                Оберіть плитку в <strong>Резерві</strong> знизу для будівництва або перейдіть на{' '}
+                Натисніть на <strong>порожній гекс</strong> (автовибір) або плитку в{' '}
+                <strong>Резерві</strong> знизу, чи перейдіть на{' '}
                 <button
                   onClick={() => setViewMode('table')}
-                  className="text-[#ECD29B] underline cursor-pointer"
+                  className="text-[#F4DCA1] underline cursor-pointer"
                 >
                   Загальний стіл
                 </button>
-                , щоб взяти нову.
+                .
               </div>
             )}
           </div>
@@ -291,6 +369,7 @@ export function App() {
               player={opponentPlayer}
               isActive={false}
               title={`Суперник · ${opponentPlayer.name}`}
+              onInspectKnowledge={inspectKnowledgeById}
               onHexClick={(_h, placed) => placed && inspectTile(placed)}
             />
           </div>
@@ -304,6 +383,7 @@ export function App() {
       <TileInspectorModal />
       <ReplaceReserveModal game={game} />
       <LogModal game={game} />
+      <PhaseSummaryModal game={game} />
       <FinalScoreModal game={game} />
     </div>
   );

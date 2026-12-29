@@ -1,28 +1,29 @@
 @import "tailwindcss";
 
 :root {
-  --bg-obsidian: #070b11;
-  --bg-panel: #0d141f;
-  --bg-elevated: #141e2c;
+  --bg-obsidian: #06090e;
+  --bg-panel: #0c121c;
+  --bg-elevated: #141d2b;
   --gold: #d4af6a;
-  --gold-bright: #f4dca1;
-  --gold-muted: #8c7244;
-  --ivory: #f4ecde;
-  --text-secondary: #a1aab6;
+  --gold-bright: #f7e3a8;
+  --gold-deep: #8b6829;
+  --gold-muted: #765c32;
+  --ivory: #f5eddf;
+  --text-secondary: #a4aeb9;
   --bg-celestial-img: none;
 
-  --zone-observatory-fill: #8f6e2e;
-  --zone-observatory-border: #e7c982;
-  --zone-greenhouse-fill: #18523f;
-  --zone-greenhouse-border: #55bd99;
-  --zone-pool-fill: #164261;
-  --zone-pool-border: #5ca6d9;
-  --zone-hall-fill: #5a6571;
-  --zone-hall-border: #c5d1dd;
-  --zone-workshop-fill: #523663;
-  --zone-workshop-border: #b489ce;
-  --zone-knowledge-fill: #691f2d;
-  --zone-knowledge-border: #d1687d;
+  --zone-observatory-fill: #9b762d;
+  --zone-observatory-border: #efd184;
+  --zone-greenhouse-fill: #185742;
+  --zone-greenhouse-border: #59c9a2;
+  --zone-pool-fill: #174667;
+  --zone-pool-border: #62b1e6;
+  --zone-hall-fill: #616d7a;
+  --zone-hall-border: #d0dbe6;
+  --zone-workshop-fill: #553768;
+  --zone-workshop-border: #bd90d8;
+  --zone-knowledge-fill: #6f2030;
+  --zone-knowledge-border: #da6f84;
 }
 
 @layer base {
@@ -43,10 +44,10 @@
 /* Real Art Deco celestial astrolabe backdrop (path injected at runtime via BASE_URL) */
 .celestial-bg {
   position: relative;
-  background-color: #070b11;
+  background-color: #06090e;
   background-image:
-    radial-gradient(ellipse at 50% 42%, rgba(212, 175, 106, 0.08), transparent 64%),
-    linear-gradient(180deg, rgba(6, 10, 16, 0.58) 0%, rgba(7, 11, 17, 0.36) 48%, rgba(5, 8, 13, 0.84) 100%);
+    radial-gradient(ellipse at 50% 38%, rgba(212, 175, 106, 0.1), transparent 60%),
+    linear-gradient(180deg, rgba(5, 8, 13, 0.56) 0%, rgba(7, 11, 17, 0.34) 48%, rgba(4, 7, 11, 0.88) 100%);
   background-attachment: fixed;
 }
 
@@ -59,7 +60,7 @@
   background-image: var(--bg-celestial-img);
   background-size: cover;
   background-position: center;
-  opacity: 0.84;
+  opacity: 0.86;
 }
 
 .celestial-bg > * {
@@ -67,22 +68,86 @@
   z-index: 1;
 }
 
-/* Art Deco sculpted obsidian panel */
-.art-panel {
-  background: linear-gradient(180deg, rgba(16, 23, 34, 0.86), rgba(8, 12, 19, 0.93));
-  border: 1px solid rgba(212, 175, 106, 0.36);
+/* Deluxe multi-layer obsidian & brushed-brass plaque panel */
+.art-panel,
+.plaque-panel {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(244, 220, 161, 0.08), transparent 55%),
+    linear-gradient(180deg, rgba(20, 28, 41, 0.94) 0%, rgba(10, 15, 23, 0.97) 58%, rgba(7, 10, 16, 0.99) 100%);
+  border: 1.5px solid rgba(212, 175, 106, 0.44);
   box-shadow:
-    inset 0 1px 0 rgba(244, 220, 161, 0.14),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
-    0 14px 36px rgba(0, 0, 0, 0.58);
+    inset 0 1px 0 rgba(255, 244, 210, 0.24),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.7),
+    0 0 0 1px rgba(4, 6, 10, 0.95),
+    0 18px 42px rgba(0, 0, 0, 0.74);
 }
 
 .art-gold-frame {
-  border: 1px solid rgba(229, 198, 126, 0.62);
+  border: 1.5px solid rgba(239, 209, 132, 0.72);
   box-shadow:
-    0 0 0 1px rgba(7, 11, 17, 0.95),
-    0 0 0 2px rgba(140, 114, 68, 0.45),
-    0 0 26px rgba(212, 175, 106, 0.2);
+    inset 0 1px 0 rgba(255, 248, 224, 0.34),
+    0 0 0 1px rgba(5, 8, 12, 0.96),
+    0 0 0 2.5px rgba(139, 104, 41, 0.5),
+    0 0 30px rgba(212, 175, 106, 0.24),
+    0 20px 44px rgba(0, 0, 0, 0.78);
+}
+
+/* Sunken velvet-obsidian tray for dice, market sectors, reserve sockets */
+.recessed-well {
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(212, 175, 106, 0.06), transparent 65%),
+    linear-gradient(180deg, #05080d 0%, #0a1019 100%);
+  border: 1px solid rgba(168, 134, 68, 0.32);
+  box-shadow:
+    inset 0 4px 10px rgba(0, 0, 0, 0.88),
+    inset 0 1px 2px rgba(0, 0, 0, 0.92),
+    inset 0 -1px 0 rgba(244, 220, 161, 0.16);
+}
+
+/* Physical convex brushed-brass action key */
+.brass-button {
+  background: linear-gradient(180deg, #f7e4a8 0%, #d8b161 48%, #a37a30 100%);
+  color: #0b0e13;
+  border: 1px solid #faeab8;
+  border-bottom: 3px solid #593e12;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 240, 0.75),
+    0 6px 16px rgba(0, 0, 0, 0.6),
+    0 0 18px rgba(212, 175, 106, 0.28);
+  transition: transform 110ms ease, filter 140ms ease, box-shadow 140ms ease;
+}
+
+.brass-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 240, 0.85),
+    0 8px 20px rgba(0, 0, 0, 0.65),
+    0 0 24px rgba(239, 209, 132, 0.44);
+}
+
+.brass-button:active:not(:disabled) {
+  transform: translateY(1.5px);
+  border-bottom-width: 1.5px;
+}
+
+/* Physical carved dark stone button */
+.obsidian-button {
+  background: linear-gradient(180deg, #1b2534 0%, #0e1520 100%);
+  border: 1px solid rgba(212, 175, 106, 0.36);
+  border-bottom: 2px solid #04060a;
+  box-shadow:
+    inset 0 1px 0 rgba(244, 220, 161, 0.16),
+    0 4px 10px rgba(0, 0, 0, 0.55);
+  transition: transform 100ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.obsidian-button:hover:not(:disabled) {
+  border-color: rgba(239, 209, 132, 0.7);
+  background: linear-gradient(180deg, #243145 0%, #141d2c 100%);
+}
+
+.obsidian-button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 /* True hexagonal clip path for reserve, market & legend tiles */
@@ -94,41 +159,43 @@
 .astrolabe-dock {
   background:
     radial-gradient(circle at 12% 50%, rgba(212, 175, 106, 0.18), transparent 28%),
-    linear-gradient(180deg, rgba(16, 23, 34, 0.96), rgba(7, 11, 17, 0.99));
-  border-top: 1.5px solid rgba(212, 175, 106, 0.62);
+    radial-gradient(circle at 88% 50%, rgba(85, 55, 104, 0.16), transparent 28%),
+    linear-gradient(180deg, rgba(18, 25, 37, 0.98) 0%, rgba(8, 12, 18, 0.99) 100%);
+  border-top: 2px solid rgba(229, 198, 126, 0.68);
   box-shadow:
-    inset 0 1px 0 rgba(244, 220, 161, 0.26),
-    0 -12px 34px rgba(0, 0, 0, 0.72);
+    inset 0 1px 0 rgba(255, 246, 214, 0.32),
+    0 -14px 36px rgba(0, 0, 0, 0.8);
 }
 
-/* Gold header pill matching approved mockup */
+/* Gold header pill matching deluxe tabletop aesthetic */
 .score-pill {
-  background: linear-gradient(180deg, rgba(24, 30, 40, 0.96), rgba(9, 13, 19, 0.98));
-  border: 1.5px solid rgba(212, 175, 106, 0.72);
+  background: linear-gradient(180deg, #242f40 0%, #0d131c 100%);
+  border: 1.5px solid rgba(229, 198, 126, 0.78);
   box-shadow:
-    inset 0 1px 0 rgba(244, 220, 161, 0.28),
-    0 4px 16px rgba(0, 0, 0, 0.58);
+    inset 0 1px 0 rgba(255, 248, 224, 0.36),
+    inset 0 -2px 5px rgba(0, 0, 0, 0.65),
+    0 5px 16px rgba(0, 0, 0, 0.65);
 }
 
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(7, 11, 17, 0.6);
+  background: rgba(6, 9, 14, 0.7);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(140, 114, 68, 0.45);
+  background: rgba(168, 134, 68, 0.45);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 175, 106, 0.7);
+  background: rgba(229, 198, 126, 0.72);
 }
 
 @keyframes goldPulse {
   0%,
   100% {
-    opacity: 0.72;
+    opacity: 0.74;
   }
   50% {
     opacity: 1;
